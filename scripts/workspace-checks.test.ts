@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { checkWorkspace } from './workspace-checks.js';
+
+function fixture(): Parameters<typeof checkWorkspace> {
+  const selected =
+    'build typecheck typecheck:tests typecheck:scripts test:coverage depcruise validate:docs test:smoke test:smoke:server test:raw-wire validate:tools coverage:check lint:quiet cpd:quiet'.split(
+      ' '
+    );
+  const scripts: Record<string, string> = Object.fromEntries(
+    [...selected, 'lint', 'cpd'].map((key) => [key, key])
+  );
+  scripts['test:coverage'] = 'vitest run --coverage';
+  scripts['coverage:check'] = 'tsx scripts/build-coverage-matrix.ts --check';
+  return [
+    {
+      path: 'packages/servers/third',
+      scripts,
+      hasScripts: true,
+      hasMatrix: true,
+      hasGenerator: true,
+      config: {
+        test: {
+          coverage: {
+            provider: 'v8',
+            thresholds: { lines: 80, branches: 75, statements: 80, functions: 80 },
+          },
+        },
+      },
+    },
+    {
+      workspaces: ['packages/servers/*'],
+      tasks: Object.fromEntries(Object.keys(scripts).map((key) => [key, {}])),
+      selected,
+      quiet: true,
+    },
+  ];
+}
+
+test('новый сервер: проверяем команды и фактический выбор Turbo', () => {
+  const [pkg, pipeline] = fixture();
+  checkWorkspace(pkg, pipeline);
+  assert.throws(() => checkWorkspace(pkg, { ...pipeline, workspaces: [] }), /third: .*workspaces/);
+  assert.throws(() => checkWorkspace(pkg, { ...pipeline, tasks: {} }), /build: .*turbo/);
+  assert.throws(
+    () => checkWorkspace(pkg, { ...pipeline, selected: pipeline.selected.slice(0, -1) }),
+    /cpd:quiet/
+  );
+  assert.throws(() => checkWorkspace(pkg, { ...pipeline, quiet: false }), /lint:/);
+  pkg.scripts['test:raw-wire'] = ' ';
+  assert.throws(() => checkWorkspace(pkg, pipeline), /test:raw-wire/);
+});
+
+test('исключение ограничено Wiki без матрицы', () => {
+  const [pkg, pipeline] = fixture();
+  delete pkg.scripts['coverage:check'];
+  pkg.hasMatrix = false;
+  pkg.hasGenerator = false;
+  assert.throws(() => checkWorkspace(pkg, pipeline), /coverage:check/);
+  pkg.path = 'packages/servers/yandex-wiki';
+  checkWorkspace(pkg, pipeline);
+  pkg.hasMatrix = true;
+  assert.throws(() => checkWorkspace(pkg, pipeline), /coverage:check/);
+});
+
+test('успешная заглушка или ослабленная проверка покрытия запрещены', () => {
+  const [pkg, pipeline] = fixture();
+  for (const thresholds of [{}, { lines: 79 }]) {
+    assert.throws(
+      () =>
+        checkWorkspace(
+          { ...pkg, config: { test: { coverage: { provider: 'v8', thresholds } } } },
+          pipeline
+        ),
+      /lines/
+    );
+  }
+  for (const [key, value] of Object.entries({
+    'test:coverage': 'vitest run',
+    'coverage:check': 'true',
+  })) {
+    assert.throws(
+      () => checkWorkspace({ ...pkg, scripts: { ...pkg.scripts, [key]: value } }, pipeline),
+      new RegExp(key)
+    );
+  }
+});

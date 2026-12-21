@@ -2,6 +2,7 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "build": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/servers/tsup.config.base.ts"],
       "dependsOn": ["^build"],
       "outputs": ["dist/**"],
       "cache": true
@@ -17,21 +18,25 @@
       "cache": false
     },
     "test": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vitest.shared.ts"],
       "dependsOn": ["build"],
       "outputs": [],
       "cache": true
     },
     "test:coverage": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vitest.shared.ts"],
       "dependsOn": ["build"],
       "outputs": ["coverage/**"],
       "cache": true
     },
     "test:quiet": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vitest.shared.ts"],
       "dependsOn": ["build"],
       "outputs": [],
       "cache": true
     },
     "test:verbose": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/vitest.shared.ts"],
       "dependsOn": ["build"],
       "outputs": [],
       "cache": true
@@ -74,7 +79,7 @@
     "typecheck:scripts": {
       "dependsOn": ["^build"],
       "cache": true,
-      "inputs": ["src/**/*.ts", "scripts/**/*.ts", "tsconfig*.json"],
+      "inputs": ["src/**/*.ts", "scripts/**/*.ts", "tests/coverage-exceptions/**/*.ts", "tsconfig*.json", "$TURBO_ROOT$/packages/servers/scripts/mcp-wire-harness/**/*.ts"],
       "outputs": []
     },
     "typecheck:tests": {
