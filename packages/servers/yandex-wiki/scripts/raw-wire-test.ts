@@ -26,6 +26,7 @@ import {
   assert,
   assertNoDecodingDamage,
   assertRetriedCollection,
+  assertCatalog,
   createWithServer,
   describeToolsListMismatch,
   legacyInitialize,
@@ -507,6 +508,31 @@ async function main(): Promise<void> {
     }
   );
 
+  await runner.run('14. Ресурсы и промпты Wiki', async () => {
+    const fake = new FakeApiServer((_req, res) =>
+      sendJson(res, 200, { id: 1, slug: 'demo', title: 'Example', content: 'Fixture-731' })
+    );
+    const base = await fake.start();
+    try {
+      for (const modern of [false, true])
+        await withServer(
+          async (h) => {
+            if (modern) await h.request(1, 'server/discover', { _meta: modernMeta() });
+            else await legacyInitialize(h, 1);
+            await assertCatalog(h, modern, {
+              uri: 'wiki://page/demo',
+              template: 'wiki://page/{slug}',
+              marker: 'Fixture-731',
+              prompt: 'yw_section_summary',
+              args: { slug: 'demo' },
+            });
+          },
+          { YANDEX_WIKI_API_BASE: base }
+        );
+    } finally {
+      await fake.stop();
+    }
+  });
   runner.finish();
 }
 

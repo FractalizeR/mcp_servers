@@ -55,13 +55,14 @@ class WireTestResourceProvider implements ResourceProvider {
   ];
 
   listResources(cursor?: string): ResourceListPage {
+    if (cursor === 'gap') return { resources: [], nextCursor: '2' };
     const offset = cursor === undefined ? 0 : Number(cursor);
     const pageSize = 2;
     const slice = this.all.slice(offset, offset + pageSize);
     const nextOffset = offset + pageSize;
     return {
       resources: slice,
-      ...(nextOffset < this.all.length ? { nextCursor: String(nextOffset) } : {}),
+      ...(nextOffset < this.all.length ? { nextCursor: 'gap' } : {}),
     };
   }
 
@@ -222,8 +223,14 @@ describe('resources/* через реальный Server (wire-уровень)',
     const nextCursor = first.result?.['nextCursor'] as string;
     expect(nextCursor).toBeTruthy();
 
-    const second = await h.request(3, 'resources/list', {
+    const gap = await h.request(3, 'resources/list', {
       cursor: nextCursor,
+      _meta: modernMeta(),
+    });
+    expect(gap.result?.['resources']).toEqual([]);
+    expect(gap.result?.['nextCursor']).toBeTruthy();
+    const second = await h.request(4, 'resources/list', {
+      cursor: gap.result?.['nextCursor'],
       _meta: modernMeta(),
     });
 
