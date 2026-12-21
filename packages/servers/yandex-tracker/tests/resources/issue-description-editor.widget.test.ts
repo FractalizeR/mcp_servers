@@ -28,8 +28,12 @@ interface JsonRpcMessage {
   error?: { code?: number; message?: string };
 }
 
-/** Хендшейк по таймауту должен успевать в пределах теста, а не 3 секунд прода. */
-const TEST_INITIALIZE_TIMEOUT_MS = 20;
+const HOST_RESULT = {
+  protocolVersion: '2026-01-26',
+  hostInfo: { name: 'fake-host', version: '1' },
+  hostCapabilities: { serverTools: {} },
+  hostContext: {},
+};
 
 const ANALYZE_RESULT = {
   structuredContent: {
@@ -59,7 +63,7 @@ class FakeHost {
     const html = buildIssueDescriptionEditorHtml(
       options.toolNames ?? { updateIssue: UPDATE_ISSUE_TOOL_METADATA.name },
       {
-        initializeTimeoutMs: options.initializeTimeoutMs ?? TEST_INITIALIZE_TIMEOUT_MS,
+        initializeTimeoutMs: options.initializeTimeoutMs ?? 3000,
         ...(options.requestTimeoutMs !== undefined && {
           requestTimeoutMs: options.requestTimeoutMs,
         }),
@@ -159,7 +163,7 @@ class FakeHost {
     this.deliver({
       jsonrpc: '2.0',
       id: initialize.id as number,
-      result: { hostInfo: { name: 'fake-host', version: '1' }, hostCapabilities },
+      result: { ...HOST_RESULT, hostCapabilities },
     });
     await this.waitFor('ui/notifications/initialized');
   }
@@ -193,6 +197,7 @@ describe('Виджет ui://tracker/issue-description-editor: протокол S
     const initialize = await host.waitFor('ui/initialize');
 
     expect(initialize.id).toBeTypeOf('number');
+    expect(initialize.params?.['protocolVersion']).toBe('2026-01-26');
     expect(initialize.params?.['appInfo']).toBeDefined();
     const capabilities = initialize.params?.['appCapabilities'] as Record<string, unknown>;
     expect(capabilities['availableDisplayModes']).toEqual(['inline']);
@@ -202,9 +207,28 @@ describe('Виджет ui://tracker/issue-description-editor: протокол S
     await host.completeHandshake();
   });
 
-  it('молчащий хост не подвешивает виджет: initialized уходит по таймауту', async () => {
-    host = new FakeHost({ initializeTimeoutMs: 10 });
-    await host.waitFor('ui/notifications/initialized');
+  it('ждёт согласования перед записью и сообщает о готовности один раз', async () => {
+    host = new FakeHost();
+    const { id } = await host.waitFor('ui/initialize');
+    host.deliver({
+      jsonrpc: '2.0',
+      method: 'ui/notifications/tool-result',
+      params: ANALYZE_RESULT,
+    });
+    const button = host.element<HTMLButtonElement>('apply');
+    expect(button.disabled).toBe(true);
+    button.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await host.completeHandshake();
+    host.deliver({
+      jsonrpc: '2.0',
+      id: id as number,
+      result: { ...HOST_RESULT, hostCapabilities: {} },
+    });
+    await Promise.resolve();
+    expect(button.disabled).toBe(false);
+    expect(host.sent.filter((m) => m.method === 'ui/notifications/initialized')).toHaveLength(1);
+    expect(host.sent.some((m) => m.method === 'tools/call')).toBe(false);
   });
 
   it('отвечает на ui/resource-teardown — иначе хост ждёт таймаута перед сносом', async () => {
@@ -460,27 +484,42 @@ describe('Виджет ui://tracker/issue-description-editor: состояние
     expect(host.element<HTMLElement>('status').textContent).toMatch(/не ответил/i);
   });
 
-  it('опоздавший ответ на ui/initialize всё равно применяется', async () => {
-    host = new FakeHost({ initializeTimeoutMs: 10 });
+  it.each([
+    'таймаут',
+    'ошибка',
+    'без версии',
+    'несовместимая версия',
+    'без hostInfo',
+    'без hostContext',
+    'массив вместо hostContext',
+  ])('отказ окончателен: %s', async (reason) => {
+    host = new FakeHost({ initializeTimeoutMs: reason === 'таймаут' ? 10 : 3000 });
     const initialize = await host.waitFor('ui/initialize');
-    await host.waitFor('ui/notifications/initialized');
-
-    host.deliver({
-      jsonrpc: '2.0',
-      id: initialize.id as number,
-      result: { hostCapabilities: {}, hostContext: { theme: 'dark' } },
-    });
-
-    await waitUntil(
-      () => host?.document.documentElement.style.getPropertyValue('color-scheme') === 'dark'
+    const reply = { jsonrpc: '2.0' as const, id: initialize.id as number };
+    if (reason === 'ошибка')
+      host.deliver({ ...reply, error: { code: -32601, message: 'unsupported' } });
+    else if (reason !== 'таймаут') {
+      const result: Record<string, unknown> = { ...HOST_RESULT };
+      if (reason === 'без версии') delete result['protocolVersion'];
+      if (reason === 'без hostInfo') delete result['hostInfo'];
+      if (reason === 'без hostContext') delete result['hostContext'];
+      if (reason === 'массив вместо hostContext') result['hostContext'] = [];
+      if (reason === 'несовместимая версия') result['protocolVersion'] = '2025-01-01';
+      host.deliver({ ...reply, result });
+    }
+    await waitUntil(() =>
+      Boolean(host?.element<HTMLElement>('status').textContent?.includes('диалоге'))
     );
-    // Капабилити из опоздавшего ответа тоже учтены: serverTools нет.
+    host.deliver({ ...reply, result: HOST_RESULT });
+    await Promise.resolve();
     host.deliver({
       jsonrpc: '2.0',
       method: 'ui/notifications/tool-result',
       params: ANALYZE_RESULT,
     });
     expect(host.element<HTMLButtonElement>('apply').disabled).toBe(true);
+    host.element<HTMLButtonElement>('apply').click();
+    expect(host.sent.map((m) => m.method)).toEqual(['ui/initialize']);
   });
 
   it('разметка из description не превращается в узлы DOM', async () => {

@@ -55,6 +55,10 @@ main().catch((error) => {
 - `test:smoke` — vitest тесты для проверки DI, lifecycle, definition generation
 - `test:smoke:server` — запуск реального процесса + JSON-RPC проверка
 
+Перед добавлением сервера сверь [обязательные проверки](packages/servers/TESTING_STRATEGY.md).
+Корневая валидация проверяет манифесты до запуска Turbo, включая `test:raw-wire`,
+`typecheck:scripts`, `test:coverage` и `coverage:check`. Пример выше показывает часть команд.
+
 ---
 
 ## 2. Конфигурация MCP сервера (КОНСИСТЕНТНОСТЬ!)

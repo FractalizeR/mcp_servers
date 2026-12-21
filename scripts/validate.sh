@@ -42,22 +42,25 @@ QUIET=false
 # строки задача существовала, но не запускалась ничем: расхождение матрицы с кодом
 # молчало. Кэш от подключения не страдает — `--check` файла не пишет (M-6).
 #
-# ОГОВОРКА: `turbo run` молча пропускает пакеты без такой задачи, поэтому строка
-# фактически означает «только трекер». У Wiki матрицы покрытия нет, и под гейт он не
-# попадёт никогда; появление третьего сервера этого тоже не заметит. Одна строка
-# сейчас вместо сюрприза потом.
+# Turbo пропускает отсутствующие команды. До запуска проверяем каждый манифест.
 TURBO_TASKS_COMMON="build typecheck typecheck:scripts typecheck:tests test:coverage test:smoke test:smoke:server test:raw-wire depcruise validate:docs validate:tools coverage:check"
 
+NORMAL_TASKS="$TURBO_TASKS_COMMON lint cpd"
+QUIET_TASKS="$TURBO_TASKS_COMMON lint:quiet cpd:quiet"
 if $QUIET; then
-  TURBO_TASKS="$TURBO_TASKS_COMMON lint:quiet cpd:quiet"
+  TURBO_TASKS="$QUIET_TASKS"
   TURBO_FLAGS="--output-logs=errors-only"
 else
-  TURBO_TASKS="$TURBO_TASKS_COMMON lint cpd"
+  TURBO_TASKS="$NORMAL_TASKS"
   TURBO_FLAGS=""
 fi
 
+node --import tsx --test scripts/*.test.ts packages/servers/scripts/mcp-wire-harness/*.test.ts
+tsx scripts/check-workspaces.ts "$NORMAL_TASKS" "$QUIET_TASKS"
 # shellcheck disable=SC2086
 turbo run $TURBO_TASKS $TURBO_FLAGS
+tsx scripts/check-boundaries.ts
+tsx scripts/check-matrix-rejection.ts
 
 # ---------------------------------------------------------------------------
 # Root-only tasks (not managed by turbo)

@@ -25,6 +25,8 @@ import {
   ScenarioRunner,
   assert,
   assertNoDecodingDamage,
+  assertRetriedCollection,
+  assertCatalog,
   createWithServer,
   describeToolsListMismatch,
   legacyInitialize,
@@ -438,12 +440,13 @@ async function main(): Promise<void> {
   await runner.run(
     '11. Читающий POST (`_search`, idempotencyDeclared:true) повторяется при 503',
     async () => {
+      const items = [{ id: 'retry-731', key: 'FRTEST-731' }];
       const fake = new FakeApiServer((_request, res, callIndex) => {
         if (callIndex === 1) {
           sendJson(res, 503, { message: 'Service temporarily unavailable' });
           return;
         }
-        sendJson(res, 200, []);
+        sendJson(res, 200, items);
       });
       const apiBase = await fake.start();
       try {
@@ -452,7 +455,7 @@ async function main(): Promise<void> {
             await legacyInitialize(harness, 1);
             return harness.request(2, 'tools/call', {
               name: 'fr_yandex_tracker_find_issues',
-              arguments: { query: 'Test', fields: ['id'] },
+              arguments: { query: 'Test', perPage: 7, fields: ['id', 'key'], responseMode: 'full' },
             });
           },
           {
@@ -461,14 +464,12 @@ async function main(): Promise<void> {
           }
         );
 
-        assert(
-          fake.requests.length === 2,
-          `идемпотентный (читающий) POST должен повториться один раз после 503: подставной API получил ${fake.requests.length} запрос(ов), ожидалось 2`
-        );
-        assert(
-          call.result?.isError !== true,
-          `после успешного повтора tools/call НЕ должен быть isError, получено ${JSON.stringify(call.result)}`
-        );
+        assertRetriedCollection(fake.requests, call, {
+          path: '/v3/issues/_search',
+          query: 'perPage=7',
+          body: { query: 'Test' },
+          items,
+        });
       } finally {
         await fake.stop();
       }
@@ -573,7 +574,52 @@ async function main(): Promise<void> {
     }
   );
 
+  await runner.run('14. Ресурсы, промпты и HTML редактора', checkEditorCatalog);
   runner.finish();
+}
+
+async function checkEditorCatalog(): Promise<void> {
+  const fake = new FakeApiServer((req, res) =>
+    sendJson(
+      res,
+      200,
+      req.path === '/v3/queues' ? [] : { id: '1', key: 'TEST-1', summary: 'Example' }
+    )
+  );
+  const base = await fake.start();
+  try {
+    for (const modern of [false, true])
+      await withServer(
+        async (h) => {
+          const meta = modern ? { _meta: modernMeta() } : {};
+          if (modern) await h.request(1, 'server/discover', meta);
+          else await legacyInitialize(h, 1);
+          await assertCatalog(h, modern, {
+            uri: 'tracker://issue/TEST-1',
+            template: 'tracker://issue/{key}',
+            marker: 'TEST-1',
+            prompt: 'daily_summary',
+            args: {},
+          });
+          const tools = await h.request(30, 'tools/list', meta);
+          const tool = tools.result?.tools?.find(
+            (item: { name: string }) => item.name === 'fr_yandex_tracker_analyze_issue_description'
+          );
+          const uri = tool?._meta?.ui?.resourceUri;
+          assert(uri === 'ui://tracker/issue-description-editor', 'Нет ссылки на редактор');
+          const ui = await h.request(31, 'resources/read', { ...meta, uri });
+          const widget = ui.result?.contents?.[0];
+          assert(
+            widget?.mimeType === 'text/html;profile=mcp-app' &&
+              widget.text?.includes('ui/initialize'),
+            'Нет HTML приложения'
+          );
+        },
+        { YANDEX_TRACKER_API_BASE: base }
+      );
+  } finally {
+    await fake.stop();
+  }
 }
 
 main().catch((error) => {

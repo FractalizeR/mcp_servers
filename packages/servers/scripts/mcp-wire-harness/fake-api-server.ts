@@ -15,6 +15,7 @@ import type { Socket } from 'node:net';
 export interface FakeApiRequest {
   method: string;
   path: string;
+  query: string;
   bodyRaw: string;
 }
 
@@ -34,9 +35,11 @@ export class FakeApiServer {
       const chunks: Buffer[] = [];
       req.on('data', (chunk: Buffer) => chunks.push(chunk));
       req.on('end', () => {
+        const [path = '', query = ''] = (req.url ?? '').split(/\?(.*)/s);
         const request: FakeApiRequest = {
           method: req.method ?? '',
-          path: (req.url ?? '').split('?')[0] ?? '',
+          path,
+          query,
           bodyRaw: Buffer.concat(chunks).toString('utf8'),
         };
         this.requests.push(request);

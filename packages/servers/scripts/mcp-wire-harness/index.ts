@@ -17,6 +17,8 @@ export {
   MISMATCH_CONTEXT_CHARS,
 } from './utf8-stream.js';
 export { describeToolsListMismatch } from './tools-list-diagnostics.js';
+export { assertRetriedCollection } from './retried-collection.js';
+export { assertCatalog } from './catalog.js';
 export { stopGracefully, waitForStderrSubstring, SHUTDOWN_GRACE_MS } from './process-lifecycle.js';
 export {
   ServerHarness,

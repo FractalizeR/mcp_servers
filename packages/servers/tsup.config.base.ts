@@ -1,4 +1,17 @@
 import type { Options } from 'tsup';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// noExternal имеет приоритет над external: SDK и его зависимости попадают
+// внутрь автономного .cjs, который распространяется и без node_modules.
+function bundledLicenses(): string {
+  return ['@modelcontextprotocol/server', '@modelcontextprotocol/core', '@opentelemetry/api']
+    .map((name) => {
+      const path = join(process.cwd(), '../../..', 'node_modules', name, 'LICENSE');
+      return `/*! ${name}\n${readFileSync(path, 'utf8').replaceAll('*/', '* /')}\n*/`;
+    })
+    .join('\n');
+}
 
 /**
  * Базовый конфиг для всех MCP серверов
@@ -7,7 +20,7 @@ import type { Options } from 'tsup';
  * - Именованные бандлы для каждого сервера
  * - Единые настройки bundling
  * - Правильный shebang для executable файлов
- * - Внешние зависимости (@modelcontextprotocol/server, @modelcontextprotocol/core)
+ * - Лицензии встроенных зависимостей MCP SDK
  * - Bundled framework пакеты
  */
 export function defineServerConfig(
@@ -28,17 +41,13 @@ export function defineServerConfig(
     splitting: false, // Отключаем code splitting для единого бандла
     outExtension: () => ({ js: '.cjs' }), // .cjs расширение для CommonJS
     shims: true, // Для корректной работы __dirname и __filename
+    footer: { js: bundledLicenses() },
     external: [
-      // MCP SDK v2 (peer dependency). @modelcontextprotocol/core НЕ указан:
-      // мы его нигде не импортируем напрямую (только через реэкспорты
-      // @modelcontextprotocol/server) — сам server пакет разрешит свою
-      // зависимость на core через обычную резолюцию node_modules.
-      '@modelcontextprotocol/server',
       // Node.js встроенные модули (всегда external)
       'node:*',
     ],
     noExternal: [
-      // Явно бандлим все зависимости (кроме MCP SDK и Node.js модулей)
+      // Явно бандлим все зависимости, кроме встроенных модулей Node.js.
       /.*/,
     ],
     ...additionalOptions,

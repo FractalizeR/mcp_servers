@@ -44,7 +44,7 @@ describe('create-issue integration tests', () => {
     mockServer.assertAllRequestsDone();
   });
 
-  it('должен создать задачу со всеми полями', async () => {
+  it('передаёт поля задачи в POST /v3/issues и возвращает логин исполнителя', async () => {
     // Arrange
     const issueData = {
       key: 'TEST-2',
@@ -64,14 +64,30 @@ describe('create-issue integration tests', () => {
       description: 'Detailed description',
       priority: 'critical',
       assignee: 'user1',
-      fields: STANDARD_ISSUE_FIELDS,
+      fields: ['key', 'summary', 'assignee.login'],
     });
 
     // Assert
+    const requests = mockServer.getRequests();
+    expect(requests).toMatchObject([{ method: 'post', url: '/v3/issues' }]);
+    const body = requests[0]?.data;
+    expect(typeof body === 'string' ? JSON.parse(body) : body).toEqual({
+      queue: 'TEST',
+      summary: 'Full issue',
+      description: 'Detailed description',
+      priority: 'critical',
+      assignee: 'user1',
+      unique: expect.stringMatching(/.+/),
+    });
     expect(result.isError).toBeUndefined();
     const response = JSON.parse(getTextContent(result));
-    expect(response.data.issue.key).toBe('TEST-2');
-    expect(response.data.issue.summary).toBe('Full issue');
+    expect(response.success).toBe(true);
+    expect(response.data.issueId).toBe('TEST-2');
+    expect(response.data.issue).toEqual({
+      key: 'TEST-2',
+      summary: 'Full issue',
+      assignee: { login: 'user1' },
+    });
     mockServer.assertAllRequestsDone();
   });
 

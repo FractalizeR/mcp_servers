@@ -35,6 +35,14 @@ export class MockServer {
     });
   }
 
+  getRequests(): Array<{
+    method: string | undefined;
+    url: string | undefined;
+    data: unknown;
+  }> {
+    return this.mockAdapter.history.map(({ method, url, data }) => ({ method, url, data }));
+  }
+
   /**
    * Мок успешного получения задачи по ключу
    */

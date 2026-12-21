@@ -203,7 +203,7 @@ class ToolRegistry {
 
 **MCP server lifecycle + transport**, shared by all servers (yandex-tracker,
 yandex-wiki) instead of near-identical `server.ts` code. Serves **both** protocol eras over stdio
-(`serveStdio`, legacy 2025-06-18 `initialize` handshake and 2026-07-28 `server/discover`) from the
+(`serveStdio` on SDK 2.6.0, legacy 2025-06-18 `initialize` and 2026-07-28 `server/discover`) from the
 same `tools/list`/`tools/call` handlers — no `initialize` handler of our own: the SDK's built-in one
 negotiates `protocolVersion` and stamps `serverInfo`/`resultType`/`_meta`/cache hints, so there is no
 hardcoded version anywhere in this repo. `tools/list` visibility is filtered through

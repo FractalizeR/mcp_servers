@@ -1010,14 +1010,15 @@ async function main(): Promise<void> {
 
   let ok = true;
 
-  const committed = existsSync(OUTPUT_PATH) ? readFileSync(OUTPUT_PATH, 'utf-8') : null;
+  const checkPath = process.argv[process.argv.indexOf('--check') + 1] ?? OUTPUT_PATH;
+  const committed = existsSync(checkPath) ? readFileSync(checkPath, 'utf-8') : null;
   if (committed !== markdown) {
     ok = false;
 
     console.error(
       committed === null
-        ? `coverage:check: ${OUTPUT_PATH} не найден — прогони "npm run coverage:matrix" и закоммить файл.`
-        : `coverage:check: ${OUTPUT_PATH} разошёлся со сгенерированным содержимым — прогони ` +
+        ? `coverage:check: ${checkPath} не найден — прогони "npm run coverage:matrix" и закоммить файл.`
+        : `coverage:check: ${checkPath} разошёлся со сгенерированным содержимым — прогони ` +
             `"npm run coverage:matrix" и закоммить обновление.`
     );
   }

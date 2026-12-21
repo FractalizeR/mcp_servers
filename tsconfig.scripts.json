@@ -9,6 +9,6 @@
     "declarationMap": false,
     "types": ["node"]
   },
-  "include": ["scripts/**/*.ts"],
+  "include": ["scripts/**/*.ts", "packages/servers/scripts/mcp-wire-harness/*.test.ts"],
   "exclude": ["node_modules", "dist", "**/node_modules/**", "**/dist/**"]
 }
