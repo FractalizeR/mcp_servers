@@ -25,6 +25,7 @@ import {
   ScenarioRunner,
   assert,
   assertNoDecodingDamage,
+  assertRetriedCollection,
   createWithServer,
   describeToolsListMismatch,
   legacyInitialize,
@@ -372,12 +373,13 @@ async function main(): Promise<void> {
   await runner.run(
     '11. Читающий POST (`search`, idempotencyDeclared:true) повторяется при 503',
     async () => {
+      const items = [{ slug: 'docs/retry-731', title: 'Ответ после повтора' }];
       const fake = new FakeApiServer((_request, res, callIndex) => {
         if (callIndex === 1) {
           sendJson(res, 503, { message: 'Service temporarily unavailable' });
           return;
         }
-        sendJson(res, 200, { results: [] });
+        sendJson(res, 200, { results: items });
       });
       const apiBase = await fake.start();
       try {
@@ -386,7 +388,7 @@ async function main(): Promise<void> {
             await legacyInitialize(harness, 1);
             return harness.request(2, 'tools/call', {
               name: 'yw_search',
-              arguments: { query: 'Test' },
+              arguments: { query: 'Test', limit: 7, responseMode: 'full' },
             });
           },
           {
@@ -395,14 +397,12 @@ async function main(): Promise<void> {
           }
         );
 
-        assert(
-          fake.requests.length === 2,
-          `идемпотентный (читающий) POST должен повториться один раз после 503: подставной API получил ${fake.requests.length} запрос(ов), ожидалось 2`
-        );
-        assert(
-          call.result?.isError !== true,
-          `после успешного повтора tools/call НЕ должен быть isError, получено ${JSON.stringify(call.result)}`
-        );
+        assertRetriedCollection(fake.requests, call, {
+          path: '/v1/search',
+          query: '',
+          body: { query: 'Test', limit: 7 },
+          items,
+        });
       } finally {
         await fake.stop();
       }
