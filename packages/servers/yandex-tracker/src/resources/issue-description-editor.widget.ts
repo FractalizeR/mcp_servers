@@ -118,7 +118,7 @@ const WIDGET_MARKUP = `
  * Хост не обязан отвечать на `ui/initialize` мгновенно, но и молчать вечно не
  * должен. По спеке хост НЕ шлёт виджету ничего до `ui/notifications/initialized`
  * — значит, «подожду данных вместо хендшейка» означает вечное ожидание.
- * Поэтому по истечении таймаута виджет всё равно завершает хендшейк.
+ * После таймаута правку можно применить только через диалог.
  */
 const INITIALIZE_TIMEOUT_MS = 3000;
 
@@ -138,7 +138,6 @@ const WIDGET_SCRIPT = `
     issueId: null,
     version: undefined,
     host: null,
-    handshakeAnswered: false,
     rendered: false,
     suggestedShown: ""
   };
@@ -224,14 +223,12 @@ const WIDGET_SCRIPT = `
   }
 
   function canCallServerTools() {
-    // Хост не ответил на хендшейк — капабилити неизвестны, даём попробовать:
-    // отказ придёт понятной ошибкой JSON-RPC, а не мёртвой кнопкой.
-    if (!state.handshakeAnswered) { return true; }
-    return Boolean(state.host && state.host.serverTools);
+    return handshakeComplete && isRecord(state.host.serverTools);
   }
 
   function refreshApplyButton() {
     var button = el("apply");
+    if (!handshakeComplete) { button.disabled = true; return; }
     // Данные обязательны: с issueId из tool-input, но без результата анализа
     // клик отправил бы в задачу пустое описание — и стёр бы его безвозвратно.
     if (!state.issueId || !state.rendered) { button.disabled = true; return; }
@@ -364,8 +361,8 @@ const WIDGET_SCRIPT = `
   });
 
   el("apply").addEventListener("click", function () {
-    if (!state.issueId) { return; }
     var button = el("apply");
+    if (button.disabled || !canCallServerTools() || !state.issueId || !state.rendered || !CONFIG.updateIssueTool) { return; }
     button.disabled = true;
     setStatus("Сохраняем…");
     var args = {
@@ -393,39 +390,36 @@ const WIDGET_SCRIPT = `
     new ResizeObserver(reportSize).observe(document.body);
   }
 
-  function finishHandshake() {
-    notify("ui/notifications/initialized", {});
-    handshakeComplete = true;
-    reportSize();
+  function isRecord(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
   }
 
-  var handshakeSettled = false;
-  function settleHandshake(result) {
-    // Ответ хоста применяем всегда, даже если он опоздал после таймаута:
-    // в нём капабилити и тема, а повторный initialized не отправляется.
-    if (result) {
-      state.handshakeAnswered = true;
-      state.host = result.hostCapabilities || {};
-      applyHostContext(result.hostContext);
-      refreshApplyButton();
-    }
-    if (handshakeSettled) { reportSize(); return; }
-    handshakeSettled = true;
-    if (!result) { refreshApplyButton(); }
-    finishHandshake();
-  }
-
-  setTimeout(function () { settleHandshake(null); }, CONFIG.initializeTimeoutMs);
-
+  // request удаляет ожидающий id при первом ответе или таймауте.
+  var appsVersion = "2026-01-26";
   request("ui/initialize", {
+    protocolVersion: appsVersion,
     appInfo: { name: "yandex-tracker-issue-description-editor", version: "1" },
     // Капабилити tools НЕ объявляем: она обязывает реализовать tools/list и
     // tools/call от хоста (SEP-1865, «Apps MUST implement oncalltool»), а
     // собственных инструментов у виджета нет.
     appCapabilities: { availableDisplayModes: ["inline"] }
-  })
-    .then(function (result) { settleHandshake(result || {}); })
-    .catch(function () { settleHandshake(null); });
+  }, CONFIG.initializeTimeoutMs)
+    .then(function (result) {
+      if (!result || result.protocolVersion !== appsVersion || !isRecord(result.hostCapabilities) ||
+          !isRecord(result.hostContext) || !isRecord(result.hostInfo) || typeof result.hostInfo.name !== "string" ||
+          typeof result.hostInfo.version !== "string") {
+        throw new Error("Некорректный ответ хоста");
+      }
+      state.host = result.hostCapabilities;
+      applyHostContext(result.hostContext);
+      notify("ui/notifications/initialized", {});
+      handshakeComplete = true;
+      refreshApplyButton();
+      reportSize();
+    })
+    .catch(function () {
+      setStatus("Не удалось подключиться к хосту — примените правку в диалоге.", "error");
+    });
 })();
 `;
 
