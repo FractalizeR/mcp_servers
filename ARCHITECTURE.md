@@ -62,14 +62,15 @@ packages/
 └─────────────────┘
 ```
 
-`@fractalizer/mcp-dev-client` (private, dev-only) hangs off the same base layer — depends on
-infrastructure, cli, core — but nothing in `servers/` depends on it at runtime; servers pull it
+`@fractalizer/mcp-dev-client` (private, dev-only) uses the local CLI. Servers pull it
 in only as a `devDependency` for the `tools:list`/`tools:call`/`tools:batch` npm scripts.
 
 **Rules:**
-- ❌ No reverse dependencies (core → infrastructure)
-- ❌ No imports from yandex-tracker to framework packages
-- ✅ Dependencies flow top-down only
+- Infrastructure is the base. Core and CLI may use infrastructure.
+- Framework packages never import servers. Servers cannot import each other.
+- Import workspaces by name via their root or explicitly named exports. Wildcard
+  exports do not make internal paths public within the monorepo.
+- Root validation checks manifests and literal imports independently of the Turbo cache.
 
 **Validation:**
 ```bash

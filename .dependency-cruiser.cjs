@@ -20,7 +20,7 @@ module.exports = {
       severity: 'error',
       comment: 'Запрет обратных зависимостей в графе пакетов (infrastructure <- core <- servers)',
       from: {
-        path: '^packages/framework/(infrastructure|core)/',
+        path: '^packages/framework/(infrastructure|core|cli)/',
       },
       to: {
         path: '^packages/servers/',
@@ -112,21 +112,20 @@ module.exports = {
       },
     },
 
-    // Правило `no-circular-dev-client` («framework-пакеты не зависят от
-    // dev-client») здесь НЕ объявлено, и это осознанно: path-based правило в
-    // этом монорепо его выразить не может, а мёртвое правило, выглядящее
-    // живым, хуже отсутствующего. Две независимые причины:
-    //   1) infrastructure/core/cli запускают depcruise ИЗ своего каталога, их
-    //      модули репортятся как `src/...` — `from.path: '^packages/...'` не
-    //      совпадёт никогда;
-    //   2) межпакетный импорт `@fractalizer/mcp-dev-client` резолвится в
-    //      `packages/framework/dev-client/dist/index.js`, а `dist/` целиком
-    //      отсечён `options.exclude` — такого ребра в графе просто нет
-    //      (проверено: пробный импорт из core не порождает ни одной
-    //      зависимости в JSON-выводе depcruise).
-    // Машинная защита живёт вместо этого в тестах dev-client:
-    // `packages/framework/dev-client/tests/unit/no-framework-dependents.test.ts`
-    // — он сканирует исходники framework-пакетов на импорт dev-client.
+    // Неразрешённые импорты и зависимости из манифестов дополнительно
+    // проверяются из корня: scripts/package-boundaries.ts.
+    {
+      name: 'no-runtime-dev-client',
+      severity: 'error',
+      from: { path: '^packages/(framework|servers)/[^/]+/src/', pathNot: '^packages/framework/dev-client/' },
+      to: { path: '^packages/framework/dev-client/' },
+    },
+    {
+      name: 'independent-servers',
+      severity: 'error',
+      from: { path: '^packages/servers/([^/]+)/src/' },
+      to: { path: '^packages/servers/', pathNot: '^packages/servers/$1/' },
+    },
 
     // ================================================
     // 2. MCP SERVERS INTERNAL ARCHITECTURE

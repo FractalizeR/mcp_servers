@@ -59,6 +59,7 @@ node --import tsx --test scripts/*.test.ts packages/servers/scripts/mcp-wire-har
 tsx scripts/check-workspaces.ts "$NORMAL_TASKS" "$QUIET_TASKS"
 # shellcheck disable=SC2086
 turbo run $TURBO_TASKS $TURBO_FLAGS
+tsx scripts/check-boundaries.ts
 tsx scripts/check-matrix-rejection.ts
 
 # ---------------------------------------------------------------------------
