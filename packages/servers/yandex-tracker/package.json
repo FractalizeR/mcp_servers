@@ -121,7 +121,7 @@
     "axios": "^1.22.0",
     "axios-mock-adapter": "^2.1.0",
     "jsdom": "^26.1.0",
-    "tsup": "^8.5.1"
+    "tsup": "^9.0.0"
   },
   "engines": {
     "node": ">=26.0.0"
