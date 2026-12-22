@@ -18,15 +18,6 @@ export {
 // Re-export launch spec
 export { type ServerLaunchSpec, type GetLaunchSpecResult } from './types/launch.types.js';
 
-// Re-export doctor types (Stage 1.3)
-export {
-  type DoctorCheck,
-  type DoctorCheckResult,
-  type DoctorCheckStatus,
-  type DoctorReport,
-  type DoctorCommandOptions,
-} from './types/doctor.types.js';
-
 // Import for use in this file's type definitions
 import type { ConnectionStatus, ConfigPromptDefinition } from './types/client.types.js';
 import type { ServerLaunchSpec } from './types/launch.types.js';
@@ -75,3 +66,92 @@ export interface IConnectorRegistry {
 
 // Re-export MCPConnector for convenience
 export type { MCPConnector };
+
+/**
+ * Статус результата одной проверки.
+ *
+ * - `ok`   — проверка пройдена.
+ * - `warn` — есть подозрение/неполные данные, но не блокер
+ *            (например, путь выглядит относительным, файл конфига отсутствует).
+ * - `fail` — проблема, из-за которой сервер точно не заработает.
+ * - `skip` — проверка пропущена по объективным причинам (например, сервер не
+ *            подключен к этому клиенту, нет данных для проверки).
+ *            `skip` не учитывается в `summary.fail/warn/ok`.
+ */
+export type DoctorCheckStatus = 'ok' | 'warn' | 'fail' | 'skip';
+
+/**
+ * Результат выполнения одной проверки.
+ */
+export interface DoctorCheckResult {
+  /** Итоговый статус. */
+  status: DoctorCheckStatus;
+
+  /** Человекочитаемое сообщение о результате. */
+  message: string;
+
+  /** Многострочные детали (например, путь к файлу, версия). Опционально. */
+  details?: string[];
+
+  /** Рекомендация по исправлению. Для `warn`/`fail`. Опционально. */
+  hint?: string;
+}
+
+/**
+ * Описание одной проверки.
+ *
+ * `run` — асинхронная функция, выполняющая проверку. Не должна выбрасывать
+ * исключений (любое исключение перехватывается `doctorCommand` и трактуется
+ * как `fail`).
+ */
+export interface DoctorCheck {
+  /** Короткое имя проверки для вывода (например, `bundle-accessible`). */
+  name: string;
+
+  /** Развёрнутое описание того, что проверяется. */
+  description: string;
+
+  /**
+   * Опциональная группа для визуальной группировки в выводе
+   * (например, имя клиента `Claude Code` или домен `Yandex Tracker`).
+   */
+  group?: string;
+
+  /** Функция выполнения проверки. */
+  run: () => Promise<DoctorCheckResult>;
+}
+
+/**
+ * Агрегированный отчёт о всех проверках.
+ */
+export interface DoctorReport {
+  /**
+   * Результаты проверок в детерминированном порядке (соответствует порядку,
+   * в котором проверки были собраны: client-level → extraChecks).
+   */
+  checks: Array<{ check: DoctorCheck; result: DoctorCheckResult }>;
+
+  /**
+   * Сводка по статусам (без учёта `skip`).
+   */
+  summary: {
+    ok: number;
+    warn: number;
+    fail: number;
+    skip: number;
+  };
+}
+
+/**
+ * Опции для команды `doctor`.
+ */
+export interface DoctorCommandOptions {
+  /** Реестр коннекторов MCP клиентов. */
+  registry: IConnectorRegistry;
+
+  /**
+   * Дополнительные доменные проверки (например, валидация бандла сервера,
+   * проверка локальной конфигурации). Выполняются параллельно с client-level.
+   */
+  extraChecks?: DoctorCheck[];
+}

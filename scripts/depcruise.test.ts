@@ -85,7 +85,59 @@ test('границы API действуют и для нового сервер�
   );
 });
 
-function checkGraph(cwd: string): { edges: { couldNotResolve: boolean }[]; violations: string[] } {
+test('Node exports разрешаются через node, import и default без main', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'exports-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  writeFileSync(join(cwd, 'tsconfig.json'), '{}');
+  const src = join(cwd, 'packages/servers/third/src');
+  const pkg = join(cwd, 'node_modules/example');
+  mkdirSync(src, { recursive: true });
+  mkdirSync(pkg, { recursive: true });
+  writeFileSync(join(pkg, 'entry.js'), 'export const x = 1;');
+  writeFileSync(
+    join(pkg, 'package.json'),
+    JSON.stringify({
+      exports: {
+        '.': { require: './missing.cjs', node: { import: './entry.js' } },
+        './sub': { default: './entry.js' },
+      },
+    })
+  );
+  writeFileSync(join(src, 'index.ts'), `import 'example'; import 'example/sub';`);
+  const { edges, violations } = checkGraph(cwd);
+  strictEqual(edges.length, 2);
+  deepStrictEqual(violations, []);
+});
+
+for (const [left, right] of [
+  ['tools/item/item.tool', 'tools/item/item.definition'],
+  ['third_api/facade/services/item.service', 'third_api/facade/services/index'],
+] as const) {
+  for (const rule of ['no-circular', 'no-unresolved']) {
+    test(`${rule} блокирует нарушение в ${left}`, (t) => {
+      const cwd = mkdtempSync(join(tmpdir(), 'imports-'));
+      t.after(() => rmSync(cwd, { recursive: true, force: true }));
+      writeFileSync(join(cwd, 'tsconfig.json'), '{}');
+      const src = join(cwd, 'packages/servers/third/src');
+      mkdirSync(join(src, dirname(left)), { recursive: true });
+      writeFileSync(join(src, `${left}.ts`), `export type { A } from './${basename(right)}.js';`);
+      const target = join(src, `${right}.ts`);
+      writeFileSync(target, `export type A = string;`);
+      deepStrictEqual(checkGraph(cwd).violations, []);
+      const invalid =
+        rule === 'no-circular'
+          ? `export type { A as B } from './${basename(left)}.js';`
+          : `import './missing.js';`;
+      writeFileSync(target, `export type A = string; ${invalid}`);
+      deepStrictEqual(checkGraph(cwd, rule === 'no-unresolved' ? 1 : 0).violations, [rule]);
+    });
+  }
+}
+
+function checkGraph(
+  cwd: string,
+  unresolved = 0
+): { edges: { couldNotResolve: boolean }[]; violations: string[] } {
   const manifest = findPackageJSON('dependency-cruiser', import.meta.url);
   ok(manifest);
   const { bin } = JSON.parse(readFileSync(manifest, 'utf8')) as { bin: { depcruise: string } };
@@ -104,12 +156,15 @@ function checkGraph(cwd: string): { edges: { couldNotResolve: boolean }[]; viola
   ok(result.stdout, result.error?.message ?? result.stderr);
   const graph = JSON.parse(result.stdout) as {
     modules: { dependencies: { couldNotResolve: boolean }[] }[];
-    summary: { violations: { rule: { name: string } }[] };
+    summary: {
+      advisedExitCode: number;
+      violations: { rule: { name: string; severity: string } }[];
+    };
   };
   const edges = graph.modules.flatMap((m) => m.dependencies);
-  strictEqual(
-    edges.some((edge) => edge.couldNotResolve),
-    false
-  );
+  strictEqual(edges.filter((edge) => edge.couldNotResolve).length, unresolved);
+  for (const { rule } of graph.summary.violations) strictEqual(rule.severity, 'error', rule.name);
+  strictEqual(result.status, 0);
+  strictEqual(graph.summary.advisedExitCode > 0, graph.summary.violations.length > 0);
   return { edges, violations: graph.summary.violations.map((v) => v.rule.name).sort() };
 }

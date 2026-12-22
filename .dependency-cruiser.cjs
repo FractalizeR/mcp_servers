@@ -202,29 +202,20 @@ module.exports = {
     },
 
     // ================================================
-    // 3. CIRCULAR DEPENDENCIES
+    // 3. MODULE RESOLUTION AND CIRCULAR DEPENDENCIES
     // ================================================
 
     {
+      name: 'no-unresolved',
+      severity: 'error',
+      from: {},
+      to: { couldNotResolve: true },
+    },
+    {
       name: 'no-circular',
-      severity: 'warn',
-      comment: 'Циклические зависимости запрещены',
-      from: {
-        pathNot: [
-          '^node_modules',
-          // Исключения: намеренный паттерн Definition↔Tool (circular by design)
-          // BaseDefinition → ToolMetadata → BaseDefinition (framework pattern)
-          '^packages/framework/core/src/tools/base/base-definition\\.ts$',
-          '^packages/framework/core/src/tools/base/tool-metadata\\.ts$',
-          // Server tools Definition ↔ Tool pairing patterns (all servers)
-          '^packages/servers/[^/]+/src/tools/.*/[^/]+\\.definition\\.ts$',
-          '^packages/servers/[^/]+/src/tools/.*/[^/]+\\.tool\\.ts$',
-        ],
-      },
-      to: {
-        pathNot: '^node_modules',
-        circular: true,
-      },
+      severity: 'error',
+      from: {},
+      to: { circular: true },
     },
   ],
 
@@ -250,6 +241,10 @@ module.exports = {
     tsPreCompilationDeps: true,
     tsConfig: {
       fileName: './tsconfig.json',
+    },
+    enhancedResolveOptions: {
+      exportsFields: ['exports'],
+      conditionNames: ['node', 'import', 'default'],
     },
 
     // Репортер

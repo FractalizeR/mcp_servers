@@ -18,7 +18,7 @@
  */
 
 import { injectable, inject } from 'inversify';
-import { QueueOperationsContainer } from './containers/index.js';
+import { QueueOperationsContainer } from './containers/queue-operations.container.js';
 import type {
   GetQueuesDto,
   GetQueueDto,
