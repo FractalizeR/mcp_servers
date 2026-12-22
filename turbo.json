@@ -134,7 +134,7 @@
     },
     "validate:docs": {
       "cache": true,
-      "inputs": ["**/*.md", "!node_modules/**", "scripts/validate-docs-size.ts"],
+      "inputs": ["**/*.md", "!node_modules/**", "$TURBO_ROOT$/scripts/validate-docs-size.ts"],
       "outputs": []
     },
     "validate:tools": {
