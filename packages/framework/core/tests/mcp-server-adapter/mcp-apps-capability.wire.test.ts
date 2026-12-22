@@ -137,8 +137,7 @@ describe('Capability-negotiation расширения MCP Apps (server/discover)
 
     expect(discover.error).toBeUndefined();
     const capabilities = discover.result?.['capabilities'] as
-      | { extensions?: Record<string, unknown> }
-      | undefined;
+      { extensions?: Record<string, unknown> } | undefined;
     expect(capabilities?.extensions).toMatchObject({ 'io.modelcontextprotocol/ui': {} });
   });
 });

@@ -76,12 +76,7 @@ function createDeepStub(): unknown {
  * мутирующих вызовов среди накопленных.
  */
 export type HttpClientMethodName =
-  | 'get'
-  | 'post'
-  | 'patch'
-  | 'delete'
-  | 'getWithResponse'
-  | 'postWithResponse';
+  'get' | 'post' | 'patch' | 'delete' | 'getWithResponse' | 'postWithResponse';
 
 const HTTP_CLIENT_METHODS: readonly HttpClientMethodName[] = [
   'get',
