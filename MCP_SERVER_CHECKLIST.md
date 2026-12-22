@@ -307,8 +307,8 @@ export const TOOL_SYMBOLS = TOOL_CLASSES.reduce((acc, ToolClass) => {
       до ошибок любой проверки
 
 ### 8.4 coverage:check (матрица наблюдаемого покрытия)
-Заводится, когда у сервера появляется больше десятка инструментов: без него
-«инструмент работает» — утверждение без машинной опоры.
+Для нового сервера заведи матрицу с первого инструмента. Условия проверки
+и исключение для существующего Wiki — в `scripts/workspace-checks.ts`.
 - [ ] `coverage:matrix` / `coverage:check` в `package.json` (образец —
       `packages/servers/yandex-tracker/scripts/build-coverage-matrix.ts`);
       `coverage:check` уже перечислен в `scripts/validate.sh` и выполнится

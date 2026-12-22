@@ -248,24 +248,10 @@ npm run knip              # Найти неиспользуемые файлы/�
 
 ## Публикация
 
-**Framework пакеты** (`@fractalizer/mcp-*`) публикуются в npm registry.
-**Серверные пакеты** (`@fractalizer/mcp-server-*`) публикуются в npm registry.
-
-**Управление версиями:**
-- Используется [Changesets](https://github.com/changesets/changesets)
-- Автоматизировано через GitHub Actions при merge в main
-
-**Ручная публикация (при необходимости):**
-```bash
-# Создать changeset
-npx changeset add
-
-# Обновить версии
-npx changeset version
-
-# Опубликовать (из main ветки)
-npm publish --workspaces
-```
+[Release Please](release-please-config.json) обновляет релизный PR в `main`.
+После его слияния [GitHub Actions](.github/workflows/release.yml) проверяет
+релизный тег и публикует публичные пакеты в npm. `@fractalizer/mcp-dev-client`
+остаётся приватным.
 
 ---
 

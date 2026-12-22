@@ -587,18 +587,8 @@ npm run build
 
 ### Version Management
 
-**Tool:** Changesets (https://github.com/changesets/changesets)
-
-**Workflow:**
-1. `npx changeset add` — describe changes
-2. `npx changeset version` — bump versions
-3. `git commit && git push`
-4. GitHub Actions publishes to npm
-
-**Manual publish:**
-```bash
-npm run publish:all
-```
+Release Please tracks versions in [the release manifest](.release-please-manifest.json).
+See [publication](README.md#публикация) for the release workflow.
 
 ---
 
