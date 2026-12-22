@@ -35,10 +35,10 @@
  * wire-тест это поймает).
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { ToolDefinition } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { ResultLogger } from '@fractalizer/mcp-core';
 import { ISSUE_DESCRIPTION_EDITOR_URI } from '#resources/apps-ui-uri.js';
 import { AnalyzeIssueDescriptionParamsSchema } from './analyze-issue-description.schema.js';
@@ -53,7 +53,10 @@ interface ToolUiMeta {
   };
 }
 
-export class AnalyzeIssueDescriptionTool extends BaseTool<YandexTrackerFacade> {
+export class AnalyzeIssueDescriptionTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof AnalyzeIssueDescriptionParamsSchema
+> {
   static override readonly METADATA = ANALYZE_ISSUE_DESCRIPTION_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof AnalyzeIssueDescriptionParamsSchema {
@@ -78,13 +81,10 @@ export class AnalyzeIssueDescriptionTool extends BaseTool<YandexTrackerFacade> {
     return withUi;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, AnalyzeIssueDescriptionParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof AnalyzeIssueDescriptionParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId } = validatedInput;
 
     try {
       const [result] = await this.facade.getIssues([issueId]);

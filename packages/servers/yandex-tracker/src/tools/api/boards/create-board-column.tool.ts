@@ -2,10 +2,15 @@
  * MCP Tool для создания колонки доски
  */
 
-import { BaseTool, ResponseFieldFilter, ToolWarningCode } from '@fractalizer/mcp-core';
+import {
+  ValidatedTool,
+  type ToolInput,
+  ResponseFieldFilter,
+  ToolWarningCode,
+} from '@fractalizer/mcp-core';
 import type { ToolWarning } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { findColumnsSharingId } from '#tracker_api/entities/index.js';
 import type { BoardColumn } from '#tracker_api/entities/index.js';
 import type { WithUnknownFields } from '#tracker_api/entities/types.js';
@@ -13,20 +18,20 @@ import { CreateBoardColumnParamsSchema } from './create-board-column.schema.js';
 
 import { CREATE_BOARD_COLUMN_TOOL_METADATA } from './create-board-column.metadata.js';
 
-export class CreateBoardColumnTool extends BaseTool<YandexTrackerFacade> {
+export class CreateBoardColumnTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof CreateBoardColumnParamsSchema
+> {
   static override readonly METADATA = CREATE_BOARD_COLUMN_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof CreateBoardColumnParamsSchema {
     return CreateBoardColumnParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CreateBoardColumnParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { boardId, name, statuses, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateBoardColumnParamsSchema>
+  ): Promise<ToolResult> {
+    const { boardId, name, statuses, fields } = validatedInput;
 
     let created: WithUnknownFields<BoardColumn>;
     try {

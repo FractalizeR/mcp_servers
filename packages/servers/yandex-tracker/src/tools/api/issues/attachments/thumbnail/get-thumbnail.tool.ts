@@ -8,9 +8,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { GetThumbnailParamsSchema } from './get-thumbnail.schema.js';
 import { writeFile } from 'node:fs/promises';
 
@@ -27,31 +27,25 @@ import { GET_THUMBNAIL_TOOL_METADATA } from './get-thumbnail.metadata.js';
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResultLogger - стандартизированное логирование
  */
-export class GetThumbnailTool extends BaseTool<YandexTrackerFacade> {
+export class GetThumbnailTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetThumbnailParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = GET_THUMBNAIL_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetThumbnailParamsSchema {
     return GetThumbnailParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, GetThumbnailParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId, attachmentId, saveToPath } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetThumbnailParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId, attachmentId, saveToPath } = validatedInput;
 
     try {
       // 2. Логирование начала операции

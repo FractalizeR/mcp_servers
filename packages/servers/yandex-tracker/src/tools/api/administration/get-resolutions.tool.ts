@@ -2,28 +2,28 @@
  * MCP Tool для получения справочника резолюций задач
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { ResolutionWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetResolutionsParamsSchema } from './get-resolutions.schema.js';
 
 import { GET_RESOLUTIONS_TOOL_METADATA } from './get-resolutions.metadata.js';
 
-export class GetResolutionsTool extends BaseTool<YandexTrackerFacade> {
+export class GetResolutionsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetResolutionsParamsSchema
+> {
   static override readonly METADATA = GET_RESOLUTIONS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetResolutionsParamsSchema {
     return GetResolutionsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetResolutionsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetResolutionsParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields } = validatedInput;
 
     try {
       this.logger.info('Получение справочника резолюций задач');

@@ -2,29 +2,29 @@
  * MCP Tool для получения списка колонок доски
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { BoardColumn } from '#tracker_api/entities/index.js';
 import type { WithUnknownFields } from '#tracker_api/entities/types.js';
 import { GetBoardColumnsParamsSchema } from './get-board-columns.schema.js';
 
 import { GET_BOARD_COLUMNS_TOOL_METADATA } from './get-board-columns.metadata.js';
 
-export class GetBoardColumnsTool extends BaseTool<YandexTrackerFacade> {
+export class GetBoardColumnsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetBoardColumnsParamsSchema
+> {
   static override readonly METADATA = GET_BOARD_COLUMNS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetBoardColumnsParamsSchema {
     return GetBoardColumnsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetBoardColumnsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { boardId, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetBoardColumnsParamsSchema>
+  ): Promise<ToolResult> {
+    const { boardId, fields } = validatedInput;
 
     try {
       this.logger.info('Получение колонок доски', { boardId });

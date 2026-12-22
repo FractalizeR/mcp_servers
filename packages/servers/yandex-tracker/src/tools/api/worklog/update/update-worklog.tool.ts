@@ -8,9 +8,9 @@
  * - Автоматическая конвертация duration в ISO 8601
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { WorklogWithUnknownFields } from '#tracker_api/entities/index.js';
 import { UpdateWorklogParamsSchema } from '#tools/api/worklog/update/update-worklog.schema.js';
 
@@ -24,28 +24,23 @@ import { UPDATE_WORKLOG_TOOL_METADATA } from './update-worklog.metadata.js';
  * - Делегирование валидации в BaseTool
  * - Форматирование итогового результата
  */
-export class UpdateWorklogTool extends BaseTool<YandexTrackerFacade> {
+export class UpdateWorklogTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof UpdateWorklogParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = UPDATE_WORKLOG_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof UpdateWorklogParamsSchema {
     return UpdateWorklogParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, UpdateWorklogParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId, worklogId, start, duration, comment, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UpdateWorklogParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId, worklogId, start, duration, comment, fields } = validatedInput;
 
     try {
       // 2. Логирование начала операции

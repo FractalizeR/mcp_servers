@@ -1,23 +1,23 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { AddPageAccessParamsSchema } from './add-page-access.schema.js';
 import { ADD_PAGE_ACCESS_TOOL_METADATA } from './add-page-access.metadata.js';
 
-export class AddPageAccessTool extends BaseTool<YandexWikiFacade> {
+export class AddPageAccessTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof AddPageAccessParamsSchema
+> {
   static override readonly METADATA = ADD_PAGE_ACCESS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof AddPageAccessParamsSchema {
     return AddPageAccessParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, AddPageAccessParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, role, target, inheritance } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof AddPageAccessParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, role, target, inheritance } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Добавление доступа к странице', 1);

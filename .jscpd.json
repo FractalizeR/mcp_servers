@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/kucherenko/jscpd/master/packages/jscpd/schema.json",
   "threshold": 5,
-  "reporters": ["console", "html"],
+  "reporters": ["console"],
   "ignore": [
     "**/node_modules/**",
     "**/dist/**",
@@ -16,6 +16,5 @@
   "format": ["typescript", "javascript"],
   "minLines": 5,
   "minTokens": 50,
-  "output": "./jscpd-report",
-  "exitCode": 1
+  "output": "./jscpd-report"
 }

@@ -2,28 +2,28 @@
  * MCP Tool для получения списка пользователей организации
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { UserWithUnknownFields } from '#tracker_api/entities/index.js';
 import { FindUsersParamsSchema } from './find-users.schema.js';
 
 import { FIND_USERS_TOOL_METADATA } from './find-users.metadata.js';
 
-export class FindUsersTool extends BaseTool<YandexTrackerFacade> {
+export class FindUsersTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof FindUsersParamsSchema
+> {
   static override readonly METADATA = FIND_USERS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof FindUsersParamsSchema {
     return FindUsersParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, FindUsersParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields, perPage, cursor, fetchAll, maxItems } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof FindUsersParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields, perPage, cursor, fetchAll, maxItems } = validatedInput;
 
     try {
       this.logger.info('Получение списка пользователей организации');

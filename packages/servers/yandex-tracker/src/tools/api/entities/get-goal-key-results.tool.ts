@@ -2,28 +2,28 @@
  * MCP Tool для получения Key Results (OKR-метрик) цели
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { KeyResultItemWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetGoalKeyResultsParamsSchema } from './get-goal-key-results.schema.js';
 
 import { GET_GOAL_KEY_RESULTS_TOOL_METADATA } from './get-goal-key-results.metadata.js';
 
-export class GetGoalKeyResultsTool extends BaseTool<YandexTrackerFacade> {
+export class GetGoalKeyResultsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetGoalKeyResultsParamsSchema
+> {
   static override readonly METADATA = GET_GOAL_KEY_RESULTS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetGoalKeyResultsParamsSchema {
     return GetGoalKeyResultsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetGoalKeyResultsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { goalId, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetGoalKeyResultsParamsSchema>
+  ): Promise<ToolResult> {
+    const { goalId, fields } = validatedInput;
 
     try {
       this.logger.info('Получение Key Results цели', { goalId });

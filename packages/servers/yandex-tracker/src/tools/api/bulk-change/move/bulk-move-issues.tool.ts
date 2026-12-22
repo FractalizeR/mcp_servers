@@ -8,9 +8,9 @@
  * - Асинхронная операция на сервере
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { ResultLogger } from '@fractalizer/mcp-core';
 import { BulkMoveIssuesParamsSchema } from './bulk-move-issues.schema.js';
 
@@ -30,27 +30,22 @@ import { BULK_MOVE_ISSUES_TOOL_METADATA } from './bulk-move-issues.metadata.js';
  * - Для проверки статуса используй get_bulk_change_status
  * - Задачи перемещаются в целевую очередь с сохранением или обновлением полей
  */
-export class BulkMoveIssuesTool extends BaseTool<YandexTrackerFacade> {
+export class BulkMoveIssuesTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof BulkMoveIssuesParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = BULK_MOVE_ISSUES_TOOL_METADATA;
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof BulkMoveIssuesParamsSchema {
     return BulkMoveIssuesParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, BulkMoveIssuesParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueIds, queue, moveAllFields, initialStatus, values } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof BulkMoveIssuesParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueIds, queue, moveAllFields, initialStatus, values } = validatedInput;
 
     try {
       // 2. Логирование начала операции

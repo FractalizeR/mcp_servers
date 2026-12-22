@@ -7,9 +7,9 @@
  * - Операция необратима
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DeleteAttachmentParamsSchema } from './delete-attachment.schema.js';
 import { DELETE_ATTACHMENT_TOOL_METADATA } from './delete-attachment.metadata.js';
 
@@ -23,31 +23,25 @@ import { DELETE_ATTACHMENT_TOOL_METADATA } from './delete-attachment.metadata.js
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResultLogger - стандартизированное логирование
  */
-export class DeleteAttachmentTool extends BaseTool<YandexTrackerFacade> {
+export class DeleteAttachmentTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof DeleteAttachmentParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = DELETE_ATTACHMENT_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof DeleteAttachmentParamsSchema {
     return DeleteAttachmentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, DeleteAttachmentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId, attachmentId } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DeleteAttachmentParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId, attachmentId } = validatedInput;
 
     try {
       // 2. Логирование начала операции

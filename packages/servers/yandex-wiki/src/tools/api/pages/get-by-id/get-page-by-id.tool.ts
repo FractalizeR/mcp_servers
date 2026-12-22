@@ -1,22 +1,22 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { GetPageByIdParamsSchema } from './get-page-by-id.schema.js';
 import { GET_PAGE_BY_ID_TOOL_METADATA } from './get-page-by-id.metadata.js';
-export class GetPageByIdTool extends BaseTool<YandexWikiFacade> {
+export class GetPageByIdTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof GetPageByIdParamsSchema
+> {
   static override readonly METADATA = GET_PAGE_BY_ID_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetPageByIdParamsSchema {
     return GetPageByIdParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetPageByIdParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, fields, raise_on_redirect, revision_id } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetPageByIdParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, fields, raise_on_redirect, revision_id } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Получение страницы по ID', 1);

@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { CreatePageParamsSchema } from './create-page.schema.js';
 import { CREATE_PAGE_TOOL_METADATA } from './create-page.metadata.js';
-export class CreatePageTool extends BaseTool<YandexWikiFacade> {
+export class CreatePageTool extends ValidatedTool<YandexWikiFacade, typeof CreatePageParamsSchema> {
   static override readonly METADATA = CREATE_PAGE_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof CreatePageParamsSchema {
     return CreatePageParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CreatePageParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { page_type, slug, title, content, grid_format, fields, is_silent } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreatePageParamsSchema>
+  ): Promise<ToolResult> {
+    const { page_type, slug, title, content, grid_format, fields, is_silent } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Создание страницы', 1);

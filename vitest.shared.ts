@@ -22,6 +22,7 @@ export const sharedConfig: UserConfig = {
     // Coverage настройки (применяются на корневом уровне)
     coverage: {
       provider: 'v8',
+      include: ['src/**/*.ts'],
       reporter: ['text', 'json', 'html', 'lcov'],
       exclude: [
         '**/node_modules/**',

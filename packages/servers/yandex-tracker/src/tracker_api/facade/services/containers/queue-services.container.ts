@@ -1,21 +1,21 @@
 /**
  * Queue Services Container
  *
- * Группирует сервисы для работы с очередями:
- * - QueueService (CRUD queues, fields, access)
+ * Группирует зависимости фасада для работы с очередями:
+ * - QueueOperationsContainer (очереди, поля, права)
  * - ComponentService (queue components)
  *
  * Паттерн: Parameter Object для сокращения параметров конструктора Facade.
  */
 
 import { injectable, inject } from 'inversify';
-import { QueueService } from '../queue.service.js';
+import { QueueOperationsContainer } from './queue-operations.container.js';
 import { ComponentService } from '../component.service.js';
 
 @injectable()
 export class QueueServicesContainer {
   constructor(
-    @inject(QueueService) readonly queue: QueueService,
+    @inject(QueueOperationsContainer) readonly queue: QueueOperationsContainer,
     @inject(ComponentService) readonly component: ComponentService
   ) {}
 }

@@ -2,32 +2,25 @@
  * MCP Tool для получения одной очереди в Яндекс.Трекере
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { GetQueueParamsSchema } from './get-queue.schema.js';
 
 import type { QueueWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GET_QUEUE_TOOL_METADATA } from './get-queue.metadata.js';
 
-export class GetQueueTool extends BaseTool<YandexTrackerFacade> {
+export class GetQueueTool extends ValidatedTool<YandexTrackerFacade, typeof GetQueueParamsSchema> {
   static override readonly METADATA = GET_QUEUE_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetQueueParamsSchema {
     return GetQueueParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetQueueParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields, queueId, expand } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetQueueParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields, queueId, expand } = validatedInput;
 
     try {
       this.logger.info('Получение очереди', {

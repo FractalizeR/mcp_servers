@@ -21,7 +21,7 @@
       "groupSlug": "all-minor-patch",
       "automerge": true,
       "automergeType": "pr",
-      "automergeStrategy": "squash"
+      "automergeStrategy": "merge-commit"
     },
     {
       "description": "Группировать major обновления для ручного review",
@@ -54,7 +54,8 @@
     {
       "description": "Обновлять MCP SDK отдельно (потенциально breaking)",
       "matchPackageNames": [
-        "@modelcontextprotocol/sdk"
+        "@modelcontextprotocol/client",
+        "@modelcontextprotocol/server"
       ],
       "groupName": "MCP SDK",
       "groupSlug": "mcp-sdk",

@@ -2,7 +2,7 @@
  * QueueOperations Container
  *
  * Группирует все операции связанные с очередями в один injectable контейнер.
- * Используется для уменьшения количества параметров конструктора QueueService.
+ * Фасад получает операции через QueueServicesContainer.
  *
  * Паттерн: Parameter Object + Dependency Injection
  */

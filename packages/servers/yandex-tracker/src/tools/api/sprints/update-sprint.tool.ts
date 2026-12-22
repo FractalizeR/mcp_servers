@@ -2,31 +2,36 @@
  * MCP Tool для обновления спринта в Яндекс.Трекере
  */
 
-import { BaseTool, ResponseFieldFilter, ToolWarningCode } from '@fractalizer/mcp-core';
+import {
+  ValidatedTool,
+  type ToolInput,
+  ResponseFieldFilter,
+  ToolWarningCode,
+} from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { SprintWithUnknownFields } from '#tracker_api/entities/index.js';
 import { UpdateSprintParamsSchema } from './update-sprint.schema.js';
 
 import { UPDATE_SPRINT_TOOL_METADATA } from './update-sprint.metadata.js';
 
-export class UpdateSprintTool extends BaseTool<YandexTrackerFacade> {
+export class UpdateSprintTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof UpdateSprintParamsSchema
+> {
   static override readonly METADATA = UPDATE_SPRINT_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof UpdateSprintParamsSchema {
     return UpdateSprintParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, UpdateSprintParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UpdateSprintParamsSchema>
+  ): Promise<ToolResult> {
     // `version` уходит query-параметром (PATCH /v3/sprints/{id}?version=…), не
     // телом: явная деструктуризация — единственная гарантия, что она не
     // просочится в `updateData` через индексную сигнатуру `UpdateSprintDto`.
-    const { sprintId, fields, version, ...updateData } = validation.data;
+    const { sprintId, fields, version, ...updateData } = validatedInput;
 
     try {
       this.logger.info('Обновление спринта', { sprintId });

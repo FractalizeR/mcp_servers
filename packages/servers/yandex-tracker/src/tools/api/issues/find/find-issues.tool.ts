@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import {
   ResponseFieldFilter,
   ResultLogger,
@@ -45,20 +45,18 @@ const RESOURCE_LINK_IDENTITY_FIELDS = ['key', 'summary'] as const;
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResultLogger - стандартизированное логирование
  * - ResponseFieldFilter - фильтрация полей ответа
  */
-export class FindIssuesTool extends BaseTool<YandexTrackerFacade> {
+export class FindIssuesTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof FindIssuesParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = FIND_ISSUES_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof FindIssuesParamsSchema {
     return FindIssuesParamsSchema;
   }
@@ -216,14 +214,10 @@ export class FindIssuesTool extends BaseTool<YandexTrackerFacade> {
     });
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, FindIssuesParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields, responseMode, ...searchParams } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof FindIssuesParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields, responseMode, ...searchParams } = validatedInput;
 
     try {
       // 2. Логирование начала операции

@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { ResponseFieldFilter, ResultLogger } from '@fractalizer/mcp-core';
 import type { IssueWithUnknownFields } from '#tracker_api/entities/index.js';
 import type { UpdateIssueDto } from '#tracker_api/dto/index.js';
@@ -27,31 +27,25 @@ import { UPDATE_ISSUE_TOOL_METADATA } from './update-issue.metadata.js';
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResponseFieldFilter.filter() - фильтрация полей ответа
  * - ResultLogger - стандартизированное логирование
  */
-export class UpdateIssueTool extends BaseTool<YandexTrackerFacade> {
+export class UpdateIssueTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof UpdateIssueParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = UPDATE_ISSUE_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof UpdateIssueParamsSchema {
     return UpdateIssueParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, UpdateIssueParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UpdateIssueParamsSchema>
+  ): Promise<ToolResult> {
     const {
       issueId,
       summary,
@@ -62,7 +56,7 @@ export class UpdateIssueTool extends BaseTool<YandexTrackerFacade> {
       customFields,
       version,
       fields,
-    } = validation.data;
+    } = validatedInput;
 
     try {
       // 2. Подготовка данных для обновления

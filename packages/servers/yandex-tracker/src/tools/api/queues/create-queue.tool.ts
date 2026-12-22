@@ -4,34 +4,30 @@
  * ВАЖНО: Создание очередей - администраторская операция!
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { CreateQueueParamsSchema } from './create-queue.schema.js';
 
 import type { CreateQueueDto } from '#tracker_api/dto/index.js';
 import type { QueueWithUnknownFields } from '#tracker_api/entities/index.js';
 import { CREATE_QUEUE_TOOL_METADATA } from './create-queue.metadata.js';
 
-export class CreateQueueTool extends BaseTool<YandexTrackerFacade> {
+export class CreateQueueTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof CreateQueueParamsSchema
+> {
   static override readonly METADATA = CREATE_QUEUE_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof CreateQueueParamsSchema {
     return CreateQueueParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CreateQueueParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateQueueParamsSchema>
+  ): Promise<ToolResult> {
     const { fields, key, name, lead, defaultType, defaultPriority, issueTypesConfig, description } =
-      validation.data;
+      validatedInput;
 
     try {
       this.logger.info('Создание новой очереди', {

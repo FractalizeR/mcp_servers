@@ -9,13 +9,14 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   ResponseFieldFilter,
   BatchResultProcessor,
   ResultLogger,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { WorklogWithUnknownFields } from '#tracker_api/entities/index.js';
 import { AddWorklogParamsSchema } from '#tools/api/worklog/add/add-worklog.schema.js';
 
@@ -31,28 +32,23 @@ import { ADD_WORKLOG_TOOL_METADATA } from './add-worklog.metadata.js';
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class AddWorklogTool extends BaseTool<YandexTrackerFacade> {
+export class AddWorklogTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof AddWorklogParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = ADD_WORKLOG_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof AddWorklogParamsSchema {
     return AddWorklogParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, AddWorklogParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { worklogs, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof AddWorklogParamsSchema>
+  ): Promise<ToolResult> {
+    const { worklogs, fields } = validatedInput;
 
     // 'id' нужен всегда: из него строится `worklogId` (строковый ключ для
     // последующих update/delete worklog). API возвращает id числом.

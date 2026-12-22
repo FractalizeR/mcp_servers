@@ -2,39 +2,35 @@
  * MCP Tool для обновления очереди в Яндекс.Трекере
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { UpdateQueueParamsSchema } from './update-queue.schema.js';
 
 import type { UpdateQueueDto } from '#tracker_api/dto/index.js';
 import type { QueueWithUnknownFields } from '#tracker_api/entities/index.js';
 import { UPDATE_QUEUE_TOOL_METADATA } from './update-queue.metadata.js';
 
-export class UpdateQueueTool extends BaseTool<YandexTrackerFacade> {
+export class UpdateQueueTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof UpdateQueueParamsSchema
+> {
   static override readonly METADATA = UPDATE_QUEUE_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof UpdateQueueParamsSchema {
     return UpdateQueueParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, UpdateQueueParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UpdateQueueParamsSchema>
+  ): Promise<ToolResult> {
     const { fields, queueId, name, lead, defaultType, defaultPriority, description } =
-      validation.data;
+      validatedInput;
 
     try {
       this.logger.info('Обновление очереди', {
         queueId,
-        fieldsToUpdate: Object.keys(validation.data).filter(
+        fieldsToUpdate: Object.keys(validatedInput).filter(
           (k) => k !== 'queueId' && k !== 'fields'
         ),
       });

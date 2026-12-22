@@ -1,6 +1,7 @@
 import type { Options } from 'tsup';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { chmod, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -45,43 +46,51 @@ function bundledLicenses(): string {
     .join('\n');
 }
 
-/**
- * Базовый конфиг для всех MCP серверов
- *
- * Обеспечивает:
- * - Именованные бандлы для каждого сервера
- * - Единые настройки bundling
- * - Правильный shebang для executable файлов
- * - Лицензии встроенных зависимостей MCP SDK
- * - Bundled framework пакеты
- */
-export function defineServerConfig(
-  serverName: string,
-  additionalOptions: Partial<Options> = {}
-): Options {
-  return {
-    // Используем объектную нотацию для entry, чтобы задать имя выходного файла
-    entry: { [`${serverName}.bundle`]: 'src/index.ts' },
-    outDir: 'dist',
-    format: ['cjs'], // CommonJS для полной совместимости с dynamic require
+// Node и TypeScript разрешают #импорты относительно ближайшего package.json.
+async function writeDistManifest(): Promise<void> {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
+    imports: Record<string, string>;
+  };
+  const imports = Object.fromEntries(
+    Object.entries(pkg.imports)
+      .filter(([, target]) => target.startsWith('./src/'))
+      .map(([key, target]) => [key, target.replace(/^\.\/src\//, './').replace(/\.ts$/, '.js')])
+  );
+  await writeFile('dist/package.json', JSON.stringify({ type: 'module', imports }, null, 2) + '\n');
+}
+
+export function defineServerConfig(serverName: string): Options[] {
+  const common: Options = {
     platform: 'node',
     target: 'node26',
     sourcemap: true,
-    clean: true,
-    dts: false, // серверы не экспортируют типы
+    // dist очищен перед tsc. Оба бандла собираются параллельно поверх его вывода.
+    clean: false,
+    dts: false,
     bundle: true,
-    splitting: false, // Отключаем code splitting для единого бандла
-    outExtension: () => ({ js: '.cjs' }), // .cjs расширение для CommonJS
-    shims: true, // Для корректной работы __dirname и __filename
-    footer: { js: bundledLicenses() },
-    external: [
-      // Node.js встроенные модули (всегда external)
-      'node:*',
-    ],
-    noExternal: [
-      // Явно бандлим все зависимости, кроме встроенных модулей Node.js.
-      /.*/,
-    ],
-    ...additionalOptions,
+    splitting: false,
+    shims: true,
   };
+  return [
+    {
+      ...common,
+      entry: { [`${serverName}.bundle`]: 'src/server.ts' },
+      outDir: 'dist',
+      format: ['cjs'],
+      outExtension: () => ({ js: '.cjs' }),
+      footer: { js: bundledLicenses() },
+      external: ['node:*'],
+      noExternal: [/.*/],
+      onSuccess: writeDistManifest,
+    },
+    {
+      ...common,
+      entry: ['src/cli/bin/mcp-connect.ts'],
+      outDir: 'dist/cli/bin',
+      format: ['esm'],
+      external: ['@fractalizer/mcp-cli', 'commander'],
+      // При перезаписи JS от tsc esbuild сохраняет его режим без права на запуск.
+      onSuccess: () => chmod('dist/cli/bin/mcp-connect.js', 0o755),
+    },
+  ];
 }

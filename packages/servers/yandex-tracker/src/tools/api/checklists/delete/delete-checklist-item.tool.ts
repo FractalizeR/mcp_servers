@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DeleteChecklistItemParamsSchema } from '#tools/api/checklists/delete/delete-checklist-item.schema.js';
 
 import { DELETE_CHECKLIST_ITEM_TOOL_METADATA } from './delete-checklist-item.metadata.js';
@@ -24,28 +24,23 @@ import { DELETE_CHECKLIST_ITEM_TOOL_METADATA } from './delete-checklist-item.met
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class DeleteChecklistItemTool extends BaseTool<YandexTrackerFacade> {
+export class DeleteChecklistItemTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof DeleteChecklistItemParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = DELETE_CHECKLIST_ITEM_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof DeleteChecklistItemParamsSchema {
     return DeleteChecklistItemParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, DeleteChecklistItemParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { items } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DeleteChecklistItemParamsSchema>
+  ): Promise<ToolResult> {
+    const { items } = validatedInput;
 
     try {
       // 2. Логирование начала операции

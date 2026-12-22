@@ -22,11 +22,14 @@ import {
   WorklogService,
   SprintService,
   BoardService,
-  QueueService,
   IssueAttachmentService,
   BulkChangeService,
   IssueService,
 } from '#tracker_api/facade/services/index.js';
+import {
+  QueueOperationsContainer,
+  QueueServicesContainer,
+} from '#tracker_api/facade/services/containers/index.js';
 
 describe('Container', () => {
   let container: Container;
@@ -229,11 +232,10 @@ describe('Container', () => {
       expect(service).toHaveProperty('getBoard');
     });
 
-    it('должен resolve QueueService', () => {
-      const service = container.get(QueueService);
-      expect(service).toBeDefined();
-      expect(service).toHaveProperty('getQueue');
-      expect(service).toHaveProperty('getQueues');
+    it('внедряет операции очередей и сервис компонентов в QueueServicesContainer', () => {
+      const queues = container.get(QueueServicesContainer);
+      expect(queues.queue).toBe(container.get(QueueOperationsContainer));
+      expect(queues.component).toBe(container.get(ComponentService));
     });
 
     it('должен resolve IssueAttachmentService', () => {
@@ -402,7 +404,7 @@ describe('Container', () => {
         container.get(WorklogService);
         container.get(SprintService);
         container.get(BoardService);
-        container.get(QueueService);
+        container.get(QueueServicesContainer);
         container.get(IssueAttachmentService);
         container.get(BulkChangeService);
         container.get(IssueService);

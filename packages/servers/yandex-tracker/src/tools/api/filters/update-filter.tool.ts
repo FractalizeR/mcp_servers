@@ -2,29 +2,28 @@
  * MCP Tool для обновления сохранённого фильтра
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { SavedFilterWithUnknownFields } from '#tracker_api/entities/index.js';
 import { UpdateFilterParamsSchema } from './update-filter.schema.js';
 
 import { UPDATE_FILTER_TOOL_METADATA } from './update-filter.metadata.js';
 
-export class UpdateFilterTool extends BaseTool<YandexTrackerFacade> {
+export class UpdateFilterTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof UpdateFilterParamsSchema
+> {
   static override readonly METADATA = UPDATE_FILTER_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof UpdateFilterParamsSchema {
     return UpdateFilterParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, UpdateFilterParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { filterId, name, filter, query, sorts, displayFields, groupBy, fields } =
-      validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UpdateFilterParamsSchema>
+  ): Promise<ToolResult> {
+    const { filterId, name, filter, query, sorts, displayFields, groupBy, fields } = validatedInput;
 
     try {
       this.logger.info('Обновление сохранённого фильтра', { filterId });

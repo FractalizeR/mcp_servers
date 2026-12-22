@@ -89,10 +89,10 @@ async function main(): Promise<void> {
 
   if (registrationResult.unregisteredOperations.length > 0) {
     hasErrors = true;
-    console.error('❌ Незарегистрированные Operations:');
+    console.error('❌ Ошибки регистрации Operations:');
     registrationResult.unregisteredOperations.forEach((op) => console.error(`   - ${op}`));
     console.error(
-      '\n💡 Добавь их в packages/servers/yandex-tracker/src/composition-root/definitions/operation-definitions.ts\n'
+      '\n💡 Сверь файлы с packages/servers/yandex-tracker/src/composition-root/definitions/operation-definitions.ts\n'
     );
   }
 

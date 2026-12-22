@@ -8,13 +8,14 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   ResponseFieldFilter,
   BatchResultProcessor,
   ResultLogger,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { ChecklistItemWithUnknownFields } from '#tracker_api/entities/index.js';
 import { UpdateChecklistItemParamsSchema } from '#tools/api/checklists/update/update-checklist-item.schema.js';
 
@@ -30,28 +31,23 @@ import { UPDATE_CHECKLIST_ITEM_TOOL_METADATA } from './update-checklist-item.met
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class UpdateChecklistItemTool extends BaseTool<YandexTrackerFacade> {
+export class UpdateChecklistItemTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof UpdateChecklistItemParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = UPDATE_CHECKLIST_ITEM_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof UpdateChecklistItemParamsSchema {
     return UpdateChecklistItemParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, UpdateChecklistItemParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { items, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UpdateChecklistItemParamsSchema>
+  ): Promise<ToolResult> {
+    const { items, fields } = validatedInput;
 
     try {
       // 2. Логирование начала операции

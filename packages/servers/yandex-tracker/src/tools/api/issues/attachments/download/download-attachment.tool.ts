@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DownloadAttachmentParamsSchema } from './download-attachment.schema.js';
 import { writeFile } from 'node:fs/promises';
 
@@ -26,31 +26,25 @@ import { DOWNLOAD_ATTACHMENT_TOOL_METADATA } from './download-attachment.metadat
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResultLogger - стандартизированное логирование
  */
-export class DownloadAttachmentTool extends BaseTool<YandexTrackerFacade> {
+export class DownloadAttachmentTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof DownloadAttachmentParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = DOWNLOAD_ATTACHMENT_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof DownloadAttachmentParamsSchema {
     return DownloadAttachmentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, DownloadAttachmentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId, attachmentId, filename, saveToPath } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DownloadAttachmentParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId, attachmentId, filename, saveToPath } = validatedInput;
 
     try {
       // 2. Логирование начала операции

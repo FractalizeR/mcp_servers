@@ -2,27 +2,27 @@
  * MCP Tool для удаления доски в Яндекс.Трекере
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DeleteBoardParamsSchema } from './delete-board.schema.js';
 
 import { DELETE_BOARD_TOOL_METADATA } from './delete-board.metadata.js';
 
-export class DeleteBoardTool extends BaseTool<YandexTrackerFacade> {
+export class DeleteBoardTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof DeleteBoardParamsSchema
+> {
   static override readonly METADATA = DELETE_BOARD_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof DeleteBoardParamsSchema {
     return DeleteBoardParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, DeleteBoardParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { boardId } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DeleteBoardParamsSchema>
+  ): Promise<ToolResult> {
+    const { boardId } = validatedInput;
 
     try {
       this.logger.info('Удаление доски', { boardId });

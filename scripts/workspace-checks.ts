@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { resolveConfig } from 'vitest/node';
 import type { ViteUserConfig as UserConfig } from 'vitest/config';
+import { sharedConfig } from '../vitest.shared.js';
 
 const common = [
   'build',
@@ -33,13 +34,14 @@ interface Workspace {
   hasMatrix: boolean;
   hasGenerator: boolean;
   config: UserConfig;
+  allowedExcludes?: ReadonlySet<string>;
 }
 
 function requireCheck(ok: boolean, path: string, message: string): void {
   if (!ok) throw new Error(`${path}: ${message}`);
 }
 
-function checkCoverage({ config, path, scripts }: Workspace): void {
+function checkCoverage({ config, path, scripts, allowedExcludes }: Workspace): void {
   const coverage = config.test?.coverage;
   const task = 'test:coverage';
   requireCheck(
@@ -54,6 +56,18 @@ function checkCoverage({ config, path, scripts }: Workspace): void {
       typeof value === 'number' && value >= limit && value <= 100,
       path,
       `${task}: ${key} ≥ ${limit}%`
+    );
+  }
+  requireCheck(
+    coverage?.include?.length === 1 && coverage.include[0] === 'src/**/*.ts',
+    path,
+    `${task}: include src/**/*.ts`
+  );
+  for (const pattern of coverage?.exclude ?? []) {
+    requireCheck(
+      allowedExcludes?.has(pattern) === true,
+      path,
+      `${task}: лишний exclude ${pattern}`
     );
   }
 }
@@ -106,6 +120,13 @@ function readJson<T>(path: string): T {
 }
 
 export async function checkAll(args: string[]): Promise<void> {
+  // Vitest добавляет собственные исключения к указанным в конфигурации.
+  const defaults = await resolveConfig({
+    config: false,
+    include: sharedConfig.test?.include ?? [],
+    coverage: { ...sharedConfig.test?.coverage, enabled: true },
+  });
+  const allowedExcludes = new Set(defaults.test.coverage.exclude);
   const { workspaces } = readJson<Pick<Pipeline, 'workspaces'>>('package.json');
   const { tasks } = readJson<Pick<Pipeline, 'tasks'>>('turbo.json');
   const normal = (args[0] ?? '').split(/\s+/);
@@ -124,6 +145,7 @@ export async function checkAll(args: string[]): Promise<void> {
         path,
         scripts,
         config: { test: config.test },
+        allowedExcludes,
         hasScripts: existsSync(join(path, 'scripts')),
         hasMatrix: existsSync(join(path, 'tests/COVERAGE_MATRIX.md')),
         hasGenerator: existsSync(join(path, 'scripts/build-coverage-matrix.ts')),

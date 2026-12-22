@@ -44,7 +44,7 @@ src/
 2. Создать файлы:
    - `{name}.schema.ts` — Zod schema для валидации
    - `{name}.metadata.ts` — метаданные (name, description, tags)
-   - `{name}.tool.ts` — класс tool, extends BaseTool
+   - `{name}.tool.ts` — наследуй `ValidatedTool`, верни схему из `getParamsSchema()` и реализуй `executeValidated()`.
    - `index.ts` — реэкспорт
 3. Добавить в `composition-root/definitions/tool-definitions.ts`
 4. Запустить `npm run validate`

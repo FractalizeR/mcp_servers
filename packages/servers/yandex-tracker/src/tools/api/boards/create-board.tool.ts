@@ -2,28 +2,28 @@
  * MCP Tool для создания доски в Яндекс.Трекере
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { BoardWithUnknownFields } from '#tracker_api/entities/index.js';
 import { CreateBoardParamsSchema } from './create-board.schema.js';
 
 import { CREATE_BOARD_TOOL_METADATA } from './create-board.metadata.js';
 
-export class CreateBoardTool extends BaseTool<YandexTrackerFacade> {
+export class CreateBoardTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof CreateBoardParamsSchema
+> {
   static override readonly METADATA = CREATE_BOARD_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof CreateBoardParamsSchema {
     return CreateBoardParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CreateBoardParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields, queue, ...boardData } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateBoardParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields, queue, ...boardData } = validatedInput;
 
     // В addFilter флаг enabled относится к фильтру, а fixed — к значению очереди.
     const autoFilters =

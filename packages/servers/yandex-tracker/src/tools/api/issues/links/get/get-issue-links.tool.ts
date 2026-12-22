@@ -8,13 +8,14 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   BatchResultProcessor,
   ResponseFieldFilter,
   ResultLogger,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { paginatedFieldFilter } from '#common/index.js';
 import type { LinkWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetIssueLinksParamsSchema } from './get-issue-links.schema.js';
@@ -32,33 +33,26 @@ import { GET_ISSUE_LINKS_TOOL_METADATA } from './get-issue-links.metadata.js';
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - BatchResultProcessor.process() - обработка batch-результатов
  * - ResultLogger - стандартизированное логирование
  */
-export class GetIssueLinksTool extends BaseTool<YandexTrackerFacade> {
+export class GetIssueLinksTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetIssueLinksParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = GET_ISSUE_LINKS_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetIssueLinksParamsSchema {
     return GetIssueLinksParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, GetIssueLinksParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueIds, fields, cursor, perPage, fetchAll, maxItems, maxTotalItems } =
-      validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetIssueLinksParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueIds, fields, cursor, perPage, fetchAll, maxItems, maxTotalItems } = validatedInput;
 
     try {
       // 2. Логирование начала операции

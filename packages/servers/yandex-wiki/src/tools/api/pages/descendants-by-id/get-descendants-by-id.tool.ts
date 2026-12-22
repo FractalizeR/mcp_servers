@@ -1,26 +1,26 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { ResourceLinkDescriptor } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { PageDescendant } from '#wiki_api/entities/index.js';
 import { GetDescendantsByIdParamsSchema } from './get-descendants-by-id.schema.js';
 import { GET_DESCENDANTS_BY_ID_TOOL_METADATA } from './get-descendants-by-id.metadata.js';
 
-export class GetDescendantsByIdTool extends BaseTool<YandexWikiFacade> {
+export class GetDescendantsByIdTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof GetDescendantsByIdParamsSchema
+> {
   static override readonly METADATA = GET_DESCENDANTS_BY_ID_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetDescendantsByIdParamsSchema {
     return GetDescendantsByIdParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetDescendantsByIdParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetDescendantsByIdParamsSchema>
+  ): Promise<ToolResult> {
     const { idx, actuality, cursor, include_self, page_size, show_all, responseMode } =
-      validation.data;
+      validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Обход поддерева раздела по ID', 1);

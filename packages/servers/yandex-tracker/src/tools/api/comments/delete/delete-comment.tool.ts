@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DeleteCommentParamsSchema } from '#tools/api/comments/delete/delete-comment.schema.js';
 
 import { DELETE_COMMENT_TOOL_METADATA } from './delete-comment.metadata.js';
@@ -24,27 +24,22 @@ import { DELETE_COMMENT_TOOL_METADATA } from './delete-comment.metadata.js';
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class DeleteCommentTool extends BaseTool<YandexTrackerFacade> {
+export class DeleteCommentTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof DeleteCommentParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = DELETE_COMMENT_TOOL_METADATA;
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof DeleteCommentParamsSchema {
     return DeleteCommentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, DeleteCommentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { comments } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DeleteCommentParamsSchema>
+  ): Promise<ToolResult> {
+    const { comments } = validatedInput;
 
     try {
       // 2. Логирование начала операции

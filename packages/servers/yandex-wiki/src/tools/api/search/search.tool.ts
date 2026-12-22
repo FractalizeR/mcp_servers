@@ -1,25 +1,22 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { ResourceLinkDescriptor } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { SearchResult } from '#wiki_api/entities/index.js';
 import { SearchParamsSchema } from './search.schema.js';
 import { SEARCH_TOOL_METADATA } from './search.metadata.js';
 
-export class SearchTool extends BaseTool<YandexWikiFacade> {
+export class SearchTool extends ValidatedTool<YandexWikiFacade, typeof SearchParamsSchema> {
   static override readonly METADATA = SEARCH_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof SearchParamsSchema {
     return SearchParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, SearchParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { query, cursor, limit, order_by, highlight, filters, responseMode } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof SearchParamsSchema>
+  ): Promise<ToolResult> {
+    const { query, cursor, limit, order_by, highlight, filters, responseMode } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Полнотекстовый поиск по Wiki', 1);

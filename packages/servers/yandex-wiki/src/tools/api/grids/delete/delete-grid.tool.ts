@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DeleteGridParamsSchema } from './delete-grid.schema.js';
 import { DELETE_GRID_TOOL_METADATA } from './delete-grid.metadata.js';
-export class DeleteGridTool extends BaseTool<YandexWikiFacade> {
+export class DeleteGridTool extends ValidatedTool<YandexWikiFacade, typeof DeleteGridParamsSchema> {
   static override readonly METADATA = DELETE_GRID_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof DeleteGridParamsSchema {
     return DeleteGridParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, DeleteGridParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DeleteGridParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Удаление таблицы', 1);

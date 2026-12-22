@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { BatchResultProcessor, ResponseFieldFilter, ResultLogger } from '@fractalizer/mcp-core';
 import type { ProcessedBatchResult } from '@fractalizer/mcp-core';
 import { paginatedFieldFilter } from '#common/index.js';
@@ -30,20 +30,18 @@ import { GET_ISSUE_CHANGELOG_TOOL_METADATA } from './get-issue-changelog.metadat
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - BatchResultProcessor.process() - обработка batch-результатов
  * - ResultLogger - стандартизированное логирование
  */
-export class GetIssueChangelogTool extends BaseTool<YandexTrackerFacade> {
+export class GetIssueChangelogTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetIssueChangelogParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = GET_ISSUE_CHANGELOG_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetIssueChangelogParamsSchema {
     return GetIssueChangelogParamsSchema;
   }
@@ -80,15 +78,10 @@ export class GetIssueChangelogTool extends BaseTool<YandexTrackerFacade> {
     };
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, GetIssueChangelogParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueIds, fields, cursor, perPage, fetchAll, maxItems, maxTotalItems } =
-      validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetIssueChangelogParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueIds, fields, cursor, perPage, fetchAll, maxItems, maxTotalItems } = validatedInput;
 
     try {
       // 2. Логирование начала операции

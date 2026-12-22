@@ -2,7 +2,7 @@
  * Facade Services - Domain-specific services for Yandex Tracker API
  *
  * Архитектура:
- * - Каждый сервис отвечает за один домен (User, Issue, Queue, и т.д.)
+ * - Каждый сервис отвечает за один домен (User, Issue и т.д.)
  * - Сервисы инжектят операции напрямую (type-safe DI)
  * - Нет зависимостей между сервисами
  * - Facade делегирует вызовы сервисам
@@ -23,7 +23,6 @@ export { ChecklistService } from './checklist.service.js';
 export { WorklogService } from './worklog.service.js';
 export { SprintService } from './sprint.service.js';
 export { BoardService } from './board.service.js';
-export { QueueService } from './queue.service.js';
 export { IssueAttachmentService } from './issue-attachment.service.js';
 export { BulkChangeService } from './bulk-change.service.js';
 export { IssueService } from './issue.service.js';

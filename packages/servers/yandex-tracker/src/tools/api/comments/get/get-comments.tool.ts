@@ -8,13 +8,14 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   BatchResultProcessor,
   ResultLogger,
   ResponseFieldFilter,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { paginatedFieldFilter } from '#common/index.js';
 import type { CommentWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetCommentsParamsSchema } from '#tools/api/comments/get/get-comments.schema.js';
@@ -31,28 +32,23 @@ import { GET_COMMENTS_TOOL_METADATA } from './get-comments.metadata.js';
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class GetCommentsTool extends BaseTool<YandexTrackerFacade> {
+export class GetCommentsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetCommentsParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = GET_COMMENTS_TOOL_METADATA;
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetCommentsParamsSchema {
     return GetCommentsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, GetCommentsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetCommentsParamsSchema>
+  ): Promise<ToolResult> {
     const { issueIds, perPage, cursor, fetchAll, maxItems, maxTotalItems, expand, fields } =
-      validation.data;
+      validatedInput;
 
     try {
       // 2. Логирование начала операции

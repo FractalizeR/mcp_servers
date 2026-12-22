@@ -16,7 +16,7 @@
  */
 
 import { injectable, inject } from 'inversify';
-import { IssueOperationsContainer } from './containers/index.js';
+import { IssueOperationsContainer } from './containers/issue-operations.container.js';
 import type { BatchIssueResult } from '#tracker_api/api_operations/issue/get-issues.operation.js';
 import type { BatchChangelogResult } from '#tracker_api/api_operations/issue/changelog/get-issue-changelog.operation.js';
 import type { FindIssuesResult } from '#tracker_api/api_operations/issue/find/index.js';

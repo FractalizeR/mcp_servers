@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { ResponseFieldFilter, ResultLogger } from '@fractalizer/mcp-core';
 import type { TransitionWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetIssueTransitionsParamsSchema } from '#tools/api/issues/transitions/get/get-issue-transitions.schema.js';
@@ -27,32 +27,26 @@ import { GET_ISSUE_TRANSITIONS_TOOL_METADATA } from './get-issue-transitions.met
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResponseFieldFilter.filter() - фильтрация полей ответа
  * - ResultLogger - стандартизированное логирование
  */
-export class GetIssueTransitionsTool extends BaseTool<YandexTrackerFacade> {
+export class GetIssueTransitionsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetIssueTransitionsParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = GET_ISSUE_TRANSITIONS_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetIssueTransitionsParamsSchema {
     return GetIssueTransitionsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, GetIssueTransitionsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetIssueTransitionsParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId, fields } = validatedInput;
 
     try {
       // 2. Логирование начала операции

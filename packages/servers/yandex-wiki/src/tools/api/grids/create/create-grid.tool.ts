@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { CreateGridParamsSchema } from './create-grid.schema.js';
 import { CREATE_GRID_TOOL_METADATA } from './create-grid.metadata.js';
-export class CreateGridTool extends BaseTool<YandexWikiFacade> {
+export class CreateGridTool extends ValidatedTool<YandexWikiFacade, typeof CreateGridParamsSchema> {
   static override readonly METADATA = CREATE_GRID_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof CreateGridParamsSchema {
     return CreateGridParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CreateGridParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { title, page_id, page_slug } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateGridParamsSchema>
+  ): Promise<ToolResult> {
+    const { title, page_id, page_slug } = validatedInput;
 
     if (!page_id && !page_slug) {
       return this.formatError('Необходимо указать page_id или page_slug');

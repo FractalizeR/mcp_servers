@@ -2,28 +2,28 @@
  * MCP Tool для получения одного спринта в Яндекс.Трекере
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { SprintWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetSprintParamsSchema } from './get-sprint.schema.js';
 
 import { GET_SPRINT_TOOL_METADATA } from './get-sprint.metadata.js';
 
-export class GetSprintTool extends BaseTool<YandexTrackerFacade> {
+export class GetSprintTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetSprintParamsSchema
+> {
   static override readonly METADATA = GET_SPRINT_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetSprintParamsSchema {
     return GetSprintParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetSprintParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { sprintId, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetSprintParamsSchema>
+  ): Promise<ToolResult> {
+    const { sprintId, fields } = validatedInput;
 
     try {
       this.logger.info('Получение спринта', { sprintId });

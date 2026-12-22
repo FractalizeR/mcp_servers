@@ -8,13 +8,14 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   ResponseFieldFilter,
   BatchResultProcessor,
   ResultLogger,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { CommentWithUnknownFields } from '#tracker_api/entities/index.js';
 import { AddCommentParamsSchema } from '#tools/api/comments/add/add-comment.schema.js';
 
@@ -30,27 +31,22 @@ import { ADD_COMMENT_TOOL_METADATA } from './add-comment.metadata.js';
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class AddCommentTool extends BaseTool<YandexTrackerFacade> {
+export class AddCommentTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof AddCommentParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = ADD_COMMENT_TOOL_METADATA;
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof AddCommentParamsSchema {
     return AddCommentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, AddCommentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { comments, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof AddCommentParamsSchema>
+  ): Promise<ToolResult> {
+    const { comments, fields } = validatedInput;
 
     // 'id' нужен всегда: из него строится `commentId` (строковый ключ для
     // последующих edit/delete comment). API возвращает id числом, а схема

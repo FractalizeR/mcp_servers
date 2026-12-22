@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DeleteWorklogParamsSchema } from '#tools/api/worklog/delete/delete-worklog.schema.js';
 
 import { DELETE_WORKLOG_TOOL_METADATA } from './delete-worklog.metadata.js';
@@ -22,28 +22,23 @@ import { DELETE_WORKLOG_TOOL_METADATA } from './delete-worklog.metadata.js';
  * - Делегирование валидации в BaseTool
  * - Форматирование итогового результата
  */
-export class DeleteWorklogTool extends BaseTool<YandexTrackerFacade> {
+export class DeleteWorklogTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof DeleteWorklogParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = DELETE_WORKLOG_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof DeleteWorklogParamsSchema {
     return DeleteWorklogParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, DeleteWorklogParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId, worklogId } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DeleteWorklogParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId, worklogId } = validatedInput;
 
     try {
       // 2. Логирование начала операции

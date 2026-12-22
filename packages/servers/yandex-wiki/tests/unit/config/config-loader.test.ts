@@ -4,7 +4,7 @@ import { ENV_VAR_NAMES, loadConfig } from '#config';
 
 vi.mock('node:os', () => ({ homedir: () => resolve('wiki-home') }));
 
-describe('Wiki loadConfig', () => {
+function configureWiki(): void {
   beforeEach(() => {
     for (const name of [
       ...Object.values(ENV_VAR_NAMES),
@@ -22,6 +22,10 @@ describe('Wiki loadConfig', () => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
+}
+
+describe('Wiki loadConfig', () => {
+  configureWiki();
 
   it.each([undefined, '   '])('rejects token %s even with a valid organization', (token) => {
     vi.stubEnv('YANDEX_WIKI_TOKEN', token);
@@ -109,6 +113,11 @@ describe('Wiki loadConfig', () => {
       logMaxSize: 8192,
       logMaxFiles: 4,
     });
+  });
+
+  it('resolves relative logs from the Wiki package', () => {
+    vi.stubEnv('LOGS_DIR', ' ./custom-logs ');
+    expect(loadConfig().logsDir).toBe(resolve(import.meta.dirname, '../../../custom-logs'));
   });
 
   it('keeps an absolute log path outside the cache directory', () => {

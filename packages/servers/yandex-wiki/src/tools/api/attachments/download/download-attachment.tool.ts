@@ -1,24 +1,24 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { writeFile } from 'node:fs/promises';
 import { DownloadAttachmentParamsSchema } from './download-attachment.schema.js';
 import { DOWNLOAD_ATTACHMENT_TOOL_METADATA } from './download-attachment.metadata.js';
 
-export class DownloadAttachmentTool extends BaseTool<YandexWikiFacade> {
+export class DownloadAttachmentTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof DownloadAttachmentParamsSchema
+> {
   static override readonly METADATA = DOWNLOAD_ATTACHMENT_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof DownloadAttachmentParamsSchema {
     return DownloadAttachmentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, DownloadAttachmentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, file_id, saveToPath } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DownloadAttachmentParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, file_id, saveToPath } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Скачивание вложения', 1);

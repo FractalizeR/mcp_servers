@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { RemoveRowsParamsSchema } from './remove-rows.schema.js';
 import { REMOVE_ROWS_TOOL_METADATA } from './remove-rows.metadata.js';
-export class RemoveRowsTool extends BaseTool<YandexWikiFacade> {
+export class RemoveRowsTool extends ValidatedTool<YandexWikiFacade, typeof RemoveRowsParamsSchema> {
   static override readonly METADATA = REMOVE_ROWS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof RemoveRowsParamsSchema {
     return RemoveRowsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, RemoveRowsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, row_ids, revision } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof RemoveRowsParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, row_ids, revision } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Удаление строк', row_ids.length);

@@ -3,32 +3,30 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   ResponseFieldFilter,
   BatchResultProcessor,
   ResultLogger,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { UserWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetUsersParamsSchema } from './get-users.schema.js';
 
 import { GET_USERS_TOOL_METADATA } from './get-users.metadata.js';
 
-export class GetUsersTool extends BaseTool<YandexTrackerFacade> {
+export class GetUsersTool extends ValidatedTool<YandexTrackerFacade, typeof GetUsersParamsSchema> {
   static override readonly METADATA = GET_USERS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetUsersParamsSchema {
     return GetUsersParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetUsersParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { userIds, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetUsersParamsSchema>
+  ): Promise<ToolResult> {
+    const { userIds, fields } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(

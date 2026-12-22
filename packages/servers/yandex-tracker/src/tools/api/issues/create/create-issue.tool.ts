@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { IssueWithUnknownFields } from '#tracker_api/entities/index.js';
 import type { CreateIssueDto } from '#tracker_api/dto/index.js';
@@ -26,19 +26,17 @@ import { CREATE_ISSUE_TOOL_METADATA } from './create-issue.metadata.js';
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResponseFieldFilter.filter() - фильтрация полей ответа
  */
-export class CreateIssueTool extends BaseTool<YandexTrackerFacade> {
+export class CreateIssueTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof CreateIssueParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = CREATE_ISSUE_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof CreateIssueParamsSchema {
     return CreateIssueParamsSchema;
   }
@@ -61,15 +59,11 @@ export class CreateIssueTool extends BaseTool<YandexTrackerFacade> {
     return result;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, CreateIssueParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateIssueParamsSchema>
+  ): Promise<ToolResult> {
     const { queue, summary, description, assignee, priority, type, customFields, fields } =
-      validation.data;
+      validatedInput;
 
     try {
       // 2. Логирование начала операции

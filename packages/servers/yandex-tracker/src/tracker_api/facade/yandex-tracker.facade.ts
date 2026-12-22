@@ -2,17 +2,16 @@
  * Фасад для работы с API Яндекс.Трекера
  *
  * Ответственность (SRP):
- * - ТОЛЬКО делегирование вызовов доменным сервисам
- * - НЕТ бизнес-логики (всё в сервисах)
+ * - Делегирование вызовов доменным сервисам и операциям очередей
+ * - НЕТ бизнес-логики
  * - НЕТ ручной инициализации (извлекается из DI контейнера)
  *
  * Архитектура:
- * - Facade делегирует вызовы 4 сервисным контейнерам
- * - Каждый контейнер группирует связанные сервисы по доменам:
+ * - Контейнеры группируют зависимости по доменам:
  *   - CoreServicesContainer: UserService, FieldService
  *   - IssueServicesContainer: IssueService, IssueLinkService, IssueAttachmentService,
  *                             CommentService, ChecklistService, WorklogService
- *   - QueueServicesContainer: QueueService, ComponentService
+ *   - QueueServicesContainer: QueueOperationsContainer, ComponentService
  *   - ProjectAgileServicesContainer: BoardService, SprintService, BulkChangeService, BoardColumnService
  * - Нет зависимости от Container (прямая инъекция)
  *
@@ -269,7 +268,7 @@ export class YandexTrackerFacade implements RawApiCapable {
    * @returns массив очередей
    */
   async getQueues(params?: GetQueuesDto): Promise<PaginatedResult<QueueWithUnknownFields>> {
-    return this.queues.queue.getQueues(params);
+    return this.queues.queue.getQueues.execute(params);
   }
 
   /**
@@ -278,7 +277,7 @@ export class YandexTrackerFacade implements RawApiCapable {
    * @returns очередь с полными данными
    */
   async getQueue(params: GetQueueDto): Promise<QueueOutput> {
-    return this.queues.queue.getQueue(params);
+    return this.queues.queue.getQueue.execute(params);
   }
 
   /**
@@ -287,7 +286,7 @@ export class YandexTrackerFacade implements RawApiCapable {
    * @returns созданная очередь
    */
   async createQueue(queueData: CreateQueueDto): Promise<QueueOutput> {
-    return this.queues.queue.createQueue(queueData);
+    return this.queues.queue.createQueue.execute(queueData);
   }
 
   /**
@@ -296,7 +295,7 @@ export class YandexTrackerFacade implements RawApiCapable {
    * @returns обновлённая очередь
    */
   async updateQueue(params: UpdateQueueParams): Promise<QueueOutput> {
-    return this.queues.queue.updateQueue(params);
+    return this.queues.queue.updateQueue.execute(params);
   }
 
   /**
@@ -305,7 +304,7 @@ export class YandexTrackerFacade implements RawApiCapable {
    * @returns массив полей очереди
    */
   async getQueueFields(params: GetQueueFieldsDto): Promise<QueueFieldsOutput> {
-    return this.queues.queue.getQueueFields(params);
+    return this.queues.queue.getQueueFields.execute(params);
   }
 
   /**
@@ -314,7 +313,7 @@ export class YandexTrackerFacade implements RawApiCapable {
    * @returns права доступа очереди (объект, ключёванный разрешением)
    */
   async manageQueueAccess(params: ManageQueueAccessParams): Promise<QueuePermissionsOutput> {
-    return this.queues.queue.manageQueueAccess(params);
+    return this.queues.queue.manageQueueAccess.execute(params);
   }
 
   // === Component Methods ===

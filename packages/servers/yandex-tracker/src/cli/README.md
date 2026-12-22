@@ -72,8 +72,8 @@ Mutually exclusive: одновременно обе переменные сер�
 
 ## 🔧 Архитектура адаптера
 
-`mcp-connect.ts` использует framework-агностичный `connectCommand` и передаёт
-ему **доменный адаптер** `buildYtServerLaunch`. Framework ничего не знает о
+`mcp-connect.ts` вызывает `registerStandardCommands` из `@fractalizer/mcp-cli`.
+Framework регистрирует пять клиентов и шесть команд. Для `connect` сервер передаёт **доменный адаптер** `buildYtServerLaunch`. Framework ничего не знает о
 полях `YandexTrackerMCPConfig` — он лишь вызывает адаптер и получает готовую
 `ServerLaunchSpec` (`{ command, args, env }`).
 
@@ -85,7 +85,7 @@ Mutually exclusive: одновременно обе переменные сер�
 1. **Primary**: `createRequire(import.meta.url).resolve('@fractalizer/mcp-server-yandex-tracker/dist/yandex-tracker.bundle.cjs')` —
    семантически правильный путь через `exports` map пакета.
 2. **Fallback**: `fileURLToPath(new URL('../../yandex-tracker.bundle.cjs', import.meta.url))` —
-   путь относительно `dist/cli/bundle-resolver.js` (ESM-альтернатива `__dirname`).
+   путь относительно `dist/cli/bin/mcp-connect.js` (ESM-альтернатива `__dirname`).
 3. Если оба пути не указывают на существующий файл — кидается понятная ошибка
    со списком попыток.
 

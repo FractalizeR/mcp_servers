@@ -1,22 +1,22 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { MoveColumnsParamsSchema } from './move-columns.schema.js';
 import { MOVE_COLUMNS_TOOL_METADATA } from './move-columns.metadata.js';
-export class MoveColumnsTool extends BaseTool<YandexWikiFacade> {
+export class MoveColumnsTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof MoveColumnsParamsSchema
+> {
   static override readonly METADATA = MOVE_COLUMNS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof MoveColumnsParamsSchema {
     return MoveColumnsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, MoveColumnsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, column_slug, position, revision, columns_count } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof MoveColumnsParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, column_slug, position, revision, columns_count } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Перемещение колонок', 1);

@@ -2,7 +2,7 @@
  * Валидация регистрации Tools для Yandex Wiki
  *
  * Использует универсальный валидатор из @fractalizer/mcp-core для проверки
- * регистрации Tool-классов в composition-root, плюс собственную проверку
+ * регистрации инструментов и операций в composition-root, плюс собственную проверку
  * согласия/деструктивности (см. ниже).
  *
  * Запуск: npm run validate:tools
@@ -14,6 +14,7 @@ import {
   getScriptDir,
   validateRedactionAllowlist,
 } from '@fractalizer/mcp-core';
+import { OPERATION_CLASSES } from '../src/composition-root/definitions/operation-definitions.js';
 import { TOOL_CLASSES } from '../src/composition-root/definitions/tool-definitions.js';
 
 const scriptDir = getScriptDir(import.meta.url);
@@ -58,6 +59,8 @@ async function main(): Promise<void> {
     srcPath: resolve(scriptDir, '../src'),
     toolsPath: 'tools',
     toolClasses: TOOL_CLASSES,
+    operationsPath: 'wiki_api/api_operations',
+    operationClasses: OPERATION_CLASSES,
 
     // Подстрочная эвристика деструктивности отключена — см. JSDoc
     // validateConsentMatchesDestructiveHint выше.
@@ -78,7 +81,7 @@ async function main(): Promise<void> {
 
   if (result.unregisteredOperations.length > 0) {
     hasErrors = true;
-    console.error('❌ Незарегистрированные Operations:');
+    console.error('❌ Ошибки регистрации Operations:');
     result.unregisteredOperations.forEach((op) => console.error(`   - ${op}`));
   }
 
