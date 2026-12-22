@@ -78,7 +78,7 @@
     "p-limit": "^7.3.3",
     "pino": "^10.4.0",
     "pino-pretty": "^13.2.0",
-    "rotating-file-stream": "^3.2.10"
+    "rotating-file-stream": "^4.0.0"
   },
   "engines": {
     "node": ">=26.0.0"
