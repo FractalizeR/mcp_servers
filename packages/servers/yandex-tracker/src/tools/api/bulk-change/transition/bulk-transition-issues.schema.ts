@@ -42,11 +42,6 @@ export const BulkTransitionIssuesParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type BulkTransitionIssuesParams = z.infer<typeof BulkTransitionIssuesParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const BulkTransitionIssuesOutputDataSchema = z.object({

@@ -3,4 +3,4 @@
  */
 
 export { GetThumbnailTool } from './get-thumbnail.tool.js';
-export { GetThumbnailParamsSchema, type GetThumbnailParams } from './get-thumbnail.schema.js';
+export { GetThumbnailParamsSchema } from './get-thumbnail.schema.js';

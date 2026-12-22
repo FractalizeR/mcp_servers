@@ -44,8 +44,6 @@ export const UpdateQueueLocalFieldParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type UpdateQueueLocalFieldParams = z.infer<typeof UpdateQueueLocalFieldParamsSchema>;
-
 export const UpdateQueueLocalFieldOutputDataSchema = z.object({
   localField: FilteredEntitySchema,
 });

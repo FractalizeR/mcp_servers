@@ -9,13 +9,14 @@
  */
 import { writeFileSync } from 'node:fs';
 import { TOOL_CLASSES } from '#composition-root/definitions/tool-definitions.js';
-import type { ToolClass } from '#composition-root/definitions/tool-definitions.js';
 import { createContainer } from '#composition-root/container.js';
 import { TYPES } from '#composition-root/types.js';
 import type { ToolRegistry, BaseTool } from '@fractalizer/mcp-core';
 import { generateReachabilitySample } from '@fractalizer/mcp-core/testing/schema-reachability/index.js';
 import type { IHttpClient } from '@fractalizer/mcp-infrastructure/http/client/i-http-client.interface.js';
 import type { ServerConfig } from '#config';
+
+type ToolClass = (typeof TOOL_CLASSES)[number];
 
 const KNOWN_FIELD_SAMPLES = new Map<string, string>([['duration', 'PT1H30M']]);
 const KNOWN_REGEX_SAMPLES = new Map<string, string>([

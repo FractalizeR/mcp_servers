@@ -52,11 +52,6 @@ export const CreateIssueParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type CreateIssueParams = z.infer<typeof CreateIssueParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const CreateIssueOutputDataSchema = z.object({

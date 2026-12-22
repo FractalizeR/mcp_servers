@@ -53,11 +53,6 @@ export const BulkUpdateIssuesParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type BulkUpdateIssuesParams = z.infer<typeof BulkUpdateIssuesParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const BulkUpdateIssuesOutputDataSchema = z.object({

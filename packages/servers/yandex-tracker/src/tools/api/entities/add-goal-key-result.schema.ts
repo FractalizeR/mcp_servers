@@ -14,8 +14,6 @@ export const AddGoalKeyResultParamsSchema = z.object({
   item: KeyResultItemInputSchema,
 });
 
-export type AddGoalKeyResultParams = z.infer<typeof AddGoalKeyResultParamsSchema>;
-
 export const AddGoalKeyResultOutputDataSchema = z.object({
   goalId: z.string(),
   keyResults: z.array(FilteredEntitySchema),

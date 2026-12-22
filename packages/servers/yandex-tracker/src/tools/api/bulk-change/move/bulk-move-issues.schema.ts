@@ -64,11 +64,6 @@ export const BulkMoveIssuesParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type BulkMoveIssuesParams = z.infer<typeof BulkMoveIssuesParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  *
  * Операция асинхронная — сразу возвращается только `operationId` для опроса

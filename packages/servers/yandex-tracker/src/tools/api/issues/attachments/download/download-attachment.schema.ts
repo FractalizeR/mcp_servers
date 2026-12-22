@@ -32,11 +32,6 @@ export const DownloadAttachmentParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type DownloadAttachmentParams = z.infer<typeof DownloadAttachmentParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  *
  * Ровно одно из `savedTo`/`base64` присутствует — выбор определяется тем, был

@@ -3,7 +3,4 @@
  */
 
 export { DownloadAttachmentTool } from './download-attachment.tool.js';
-export {
-  DownloadAttachmentParamsSchema,
-  type DownloadAttachmentParams,
-} from './download-attachment.schema.js';
+export { DownloadAttachmentParamsSchema } from './download-attachment.schema.js';

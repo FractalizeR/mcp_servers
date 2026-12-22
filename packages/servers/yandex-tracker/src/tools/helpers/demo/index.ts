@@ -3,4 +3,4 @@
  */
 
 export { DemoTool } from './demo.tool.js';
-export { DemoParamsSchema, type DemoParams } from './demo.schema.js';
+export { DemoParamsSchema } from './demo.schema.js';

@@ -8,25 +8,13 @@
  */
 
 export { GetGlobalFieldsTool } from './get-global-fields.tool.js';
-export {
-  GetGlobalFieldsParamsSchema,
-  type GetGlobalFieldsParams,
-} from './get-global-fields.schema.js';
+export { GetGlobalFieldsParamsSchema } from './get-global-fields.schema.js';
 
 export { GetGlobalFieldTool } from './get-global-field.tool.js';
-export {
-  GetGlobalFieldParamsSchema,
-  type GetGlobalFieldParams,
-} from './get-global-field.schema.js';
+export { GetGlobalFieldParamsSchema } from './get-global-field.schema.js';
 
 export { CreateGlobalFieldTool } from './create-global-field.tool.js';
-export {
-  CreateGlobalFieldParamsSchema,
-  type CreateGlobalFieldParams,
-} from './create-global-field.schema.js';
+export { CreateGlobalFieldParamsSchema } from './create-global-field.schema.js';
 
 export { UpdateGlobalFieldTool } from './update-global-field.tool.js';
-export {
-  UpdateGlobalFieldParamsSchema,
-  type UpdateGlobalFieldParams,
-} from './update-global-field.schema.js';
+export { UpdateGlobalFieldParamsSchema } from './update-global-field.schema.js';

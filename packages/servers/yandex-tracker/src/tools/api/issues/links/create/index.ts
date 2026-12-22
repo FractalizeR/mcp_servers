@@ -3,8 +3,4 @@
  */
 
 export { CreateLinkTool } from './create-link.tool.js';
-export {
-  CreateLinkParamsSchema,
-  LinkRelationshipSchema,
-  type CreateLinkParams,
-} from './create-link.schema.js';
+export { CreateLinkParamsSchema, LinkRelationshipSchema } from './create-link.schema.js';

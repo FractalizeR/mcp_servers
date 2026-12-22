@@ -220,8 +220,3 @@ export const TOOL_CLASSES = [
   CreateGlobalFieldTool,
   UpdateGlobalFieldTool,
 ] as const;
-
-/**
- * Тип для Tool классов (type-safe)
- */
-export type ToolClass = (typeof TOOL_CLASSES)[number];

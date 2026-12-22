@@ -25,6 +25,7 @@ export class CreateBoardTool extends BaseTool<YandexTrackerFacade> {
 
     const { fields, queue, ...boardData } = validation.data;
 
+    // В addFilter флаг enabled относится к фильтру, а fixed — к значению очереди.
     const autoFilters =
       queue === undefined
         ? undefined

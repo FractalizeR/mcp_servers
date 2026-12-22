@@ -3,29 +3,13 @@
  */
 
 // Bulk Update
-export {
-  BulkUpdateIssuesTool,
-  BulkUpdateIssuesParamsSchema,
-  type BulkUpdateIssuesParams,
-} from './update/index.js';
+export { BulkUpdateIssuesTool, BulkUpdateIssuesParamsSchema } from './update/index.js';
 
 // Bulk Transition
-export {
-  BulkTransitionIssuesTool,
-  BulkTransitionIssuesParamsSchema,
-  type BulkTransitionIssuesParams,
-} from './transition/index.js';
+export { BulkTransitionIssuesTool, BulkTransitionIssuesParamsSchema } from './transition/index.js';
 
 // Bulk Move
-export {
-  BulkMoveIssuesTool,
-  BulkMoveIssuesParamsSchema,
-  type BulkMoveIssuesParams,
-} from './move/index.js';
+export { BulkMoveIssuesTool, BulkMoveIssuesParamsSchema } from './move/index.js';
 
 // Get Bulk Change Status
-export {
-  GetBulkChangeStatusTool,
-  GetBulkChangeStatusParamsSchema,
-  type GetBulkChangeStatusParams,
-} from './status/index.js';
+export { GetBulkChangeStatusTool, GetBulkChangeStatusParamsSchema } from './status/index.js';

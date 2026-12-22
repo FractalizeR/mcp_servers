@@ -18,8 +18,6 @@ export const SetGoalKeyResultsParamsSchema = z.object({
   items: z.array(KeyResultItemInputSchema).min(1, 'Список key results не может быть пустым'),
 });
 
-export type SetGoalKeyResultsParams = z.infer<typeof SetGoalKeyResultsParamsSchema>;
-
 export const SetGoalKeyResultsOutputDataSchema = z.object({
   goalId: z.string(),
   keyResults: z.array(FilteredEntitySchema),

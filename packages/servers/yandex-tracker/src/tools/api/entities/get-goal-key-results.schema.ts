@@ -13,8 +13,6 @@ export const GetGoalKeyResultsParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetGoalKeyResultsParams = z.infer<typeof GetGoalKeyResultsParamsSchema>;
-
 export const GetGoalKeyResultsOutputDataSchema = z.object({
   goalId: z.string(),
   keyResults: z.array(FilteredEntitySchema),

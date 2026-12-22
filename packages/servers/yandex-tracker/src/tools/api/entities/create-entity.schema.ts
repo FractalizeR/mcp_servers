@@ -25,8 +25,6 @@ export const CreateEntityParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type CreateEntityParams = z.infer<typeof CreateEntityParamsSchema>;
-
 export const CreateEntityOutputDataSchema = z.object({
   entity: FilteredEntitySchema,
   message: z.string(),

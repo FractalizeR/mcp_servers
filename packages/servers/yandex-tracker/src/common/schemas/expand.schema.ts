@@ -27,9 +27,3 @@ export const ExpandSchema = z
       'Доступные значения: attachments (вложения), comments (комментарии), ' +
       'workflow (история переходов), transitions (доступные переходы).'
   );
-
-/**
- * Вывод типов из схем
- */
-export type ExpandValue = z.infer<typeof ExpandValueSchema>;
-export type Expand = z.infer<typeof ExpandSchema>;

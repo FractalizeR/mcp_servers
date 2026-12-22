@@ -17,8 +17,6 @@ export const GetQueueLocalFieldsParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetQueueLocalFieldsParams = z.infer<typeof GetQueueLocalFieldsParamsSchema>;
-
 export const GetQueueLocalFieldsOutputDataSchema = z.object({
   localFields: z.array(FilteredEntitySchema),
   count: z.number(),

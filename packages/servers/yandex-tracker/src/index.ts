@@ -24,7 +24,7 @@ export * from '#tracker_api/entities/index.js';
 export * from '#tracker_api/dto/index.js';
 
 // Tracker API - Facade
-export { YandexTrackerFacade } from '#tracker_api/facade/index.js';
+export { YandexTrackerFacade } from '#tracker_api/index.js';
 
 // Tool definitions (for validation scripts)
 export { TOOL_CLASSES } from '#composition-root/definitions/tool-definitions.js';

@@ -3,4 +3,4 @@
  */
 
 export { RawApiRequestTool } from './raw-api-request.tool.js';
-export { RawApiRequestParamsSchema, type RawApiRequestParams } from './raw-api-request.schema.js';
+export { RawApiRequestParamsSchema } from './raw-api-request.schema.js';

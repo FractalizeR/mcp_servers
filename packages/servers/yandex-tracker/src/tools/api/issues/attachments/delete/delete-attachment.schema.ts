@@ -21,11 +21,6 @@ export const DeleteAttachmentParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type DeleteAttachmentParams = z.infer<typeof DeleteAttachmentParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const DeleteAttachmentOutputDataSchema = z.object({

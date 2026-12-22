@@ -18,8 +18,6 @@ export const GetUsersParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetUsersParams = z.infer<typeof GetUsersParamsSchema>;
-
 /**
  * Канон batch-ответа (`total`/`successful[]`/`failed[]`, план
  * `plan_tool_contract_unification`, 1.1 п.4): `successful`/`failed` — массивы,

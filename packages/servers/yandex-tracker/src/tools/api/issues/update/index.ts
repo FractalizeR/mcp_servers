@@ -2,4 +2,4 @@
  * Update Issue Tool
  */
 export { UpdateIssueTool } from './update-issue.tool.js';
-export { UpdateIssueParamsSchema, type UpdateIssueParams } from './update-issue.schema.js';
+export { UpdateIssueParamsSchema } from './update-issue.schema.js';

@@ -27,11 +27,6 @@ export const GetIssuesParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type GetIssuesParams = z.infer<typeof GetIssuesParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`).
  *
  * Канон `{ total, successful[], failed[] }` (`makeBatchResultSchema`,

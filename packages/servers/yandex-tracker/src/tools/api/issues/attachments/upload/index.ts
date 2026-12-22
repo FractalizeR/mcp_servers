@@ -3,7 +3,4 @@
  */
 
 export { UploadAttachmentTool } from './upload-attachment.tool.js';
-export {
-  UploadAttachmentParamsSchema,
-  type UploadAttachmentParams,
-} from './upload-attachment.schema.js';
+export { UploadAttachmentParamsSchema } from './upload-attachment.schema.js';

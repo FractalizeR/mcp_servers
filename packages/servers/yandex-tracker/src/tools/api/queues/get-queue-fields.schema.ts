@@ -21,11 +21,6 @@ export const GetQueueFieldsParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type GetQueueFieldsParams = z.infer<typeof GetQueueFieldsParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetQueueFieldsOutputDataSchema = z.object({

@@ -54,11 +54,6 @@ export const EditCommentParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type EditCommentParams = z.infer<typeof EditCommentParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const EditCommentOutputDataSchema = z.object({

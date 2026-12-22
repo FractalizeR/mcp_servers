@@ -10,8 +10,6 @@ export const GetResolutionsParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetResolutionsParams = z.infer<typeof GetResolutionsParamsSchema>;
-
 export const GetResolutionsOutputDataSchema = z.object({
   resolutions: z.array(FilteredEntitySchema),
   count: z.number(),

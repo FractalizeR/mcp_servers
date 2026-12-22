@@ -3,7 +3,4 @@
  */
 
 export { BulkTransitionIssuesTool } from './bulk-transition-issues.tool.js';
-export {
-  BulkTransitionIssuesParamsSchema,
-  type BulkTransitionIssuesParams,
-} from './bulk-transition-issues.schema.js';
+export { BulkTransitionIssuesParamsSchema } from './bulk-transition-issues.schema.js';

@@ -21,8 +21,6 @@ export const GetEntityParamsSchema = z.object({
   ),
 });
 
-export type GetEntityParams = z.infer<typeof GetEntityParamsSchema>;
-
 export const GetEntityOutputDataSchema = z.object({
   entity: FilteredEntitySchema,
 });

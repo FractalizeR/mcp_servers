@@ -58,8 +58,6 @@ export const SearchWorklogParamsSchema = z
     path: ['cursor'],
   });
 
-export type SearchWorklogParams = z.infer<typeof SearchWorklogParamsSchema>;
-
 export const SearchWorklogOutputDataSchema = z.object({
   worklog: z.array(FilteredEntitySchema),
   count: z.number(),

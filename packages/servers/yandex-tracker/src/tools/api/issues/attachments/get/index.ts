@@ -3,4 +3,4 @@
  */
 
 export { GetAttachmentsTool } from './get-attachments.tool.js';
-export { GetAttachmentsParamsSchema, type GetAttachmentsParams } from './get-attachments.schema.js';
+export { GetAttachmentsParamsSchema } from './get-attachments.schema.js';

@@ -24,8 +24,6 @@ export const GetSprintsParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetSprintsParams = z.infer<typeof GetSprintsParamsSchema>;
-
 export const GetSprintsOutputDataSchema = z.object({
   sprints: z.array(FilteredEntitySchema),
   count: z.number(),

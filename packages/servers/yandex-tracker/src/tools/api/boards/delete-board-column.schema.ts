@@ -13,8 +13,6 @@ export const DeleteBoardColumnParamsSchema = z.object({
   columnId: buildEntityIdSchema('Column'),
 });
 
-export type DeleteBoardColumnParams = z.infer<typeof DeleteBoardColumnParamsSchema>;
-
 export const DeleteBoardColumnOutputDataSchema = z.object({
   success: z.literal(true),
   boardId: z.string(),

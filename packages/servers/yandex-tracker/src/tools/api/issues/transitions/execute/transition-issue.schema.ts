@@ -42,11 +42,6 @@ export const TransitionIssueParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type TransitionIssueParams = z.infer<typeof TransitionIssueParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  *
  * `issue`/`refetchFailed` (находка №1, внешнее ревью 2026-08): переход

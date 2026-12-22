@@ -49,11 +49,6 @@ export const CreateComponentParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type CreateComponentParams = z.infer<typeof CreateComponentParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const CreateComponentOutputDataSchema = z.object({

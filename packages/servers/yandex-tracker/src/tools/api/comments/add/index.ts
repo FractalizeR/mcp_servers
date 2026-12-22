@@ -3,4 +3,3 @@
  */
 export { AddCommentTool } from './add-comment.tool.js';
 export { AddCommentParamsSchema } from './add-comment.schema.js';
-export type { AddCommentParams } from './add-comment.schema.js';

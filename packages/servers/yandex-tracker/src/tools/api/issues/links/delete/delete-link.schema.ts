@@ -34,11 +34,6 @@ export const DeleteLinkParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type DeleteLinkParams = z.infer<typeof DeleteLinkParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const DeleteLinkOutputDataSchema = z.object({

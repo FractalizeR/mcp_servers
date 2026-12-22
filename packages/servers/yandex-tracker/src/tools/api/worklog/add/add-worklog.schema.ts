@@ -64,11 +64,6 @@ export const AddWorklogParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type AddWorklogParams = z.infer<typeof AddWorklogParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const AddWorklogOutputDataSchema = makeBatchResultSchema(

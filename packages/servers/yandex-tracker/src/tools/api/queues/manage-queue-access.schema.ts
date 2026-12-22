@@ -94,11 +94,6 @@ export const ManageQueueAccessParamsSchema = z
   );
 
 /**
- * Вывод типа из схемы
- */
-export type ManageQueueAccessParams = z.infer<typeof ManageQueueAccessParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  *
  * `permissions` — форма ответа `GET/PATCH /v3/queues/{queueId}/permissions`, снятая

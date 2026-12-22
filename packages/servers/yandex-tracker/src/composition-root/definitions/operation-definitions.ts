@@ -216,8 +216,3 @@ export const OPERATION_CLASSES = [
   DeleteBoardColumnOperation,
   SearchWorklogOperation,
 ] as const;
-
-/**
- * Тип для Operation классов (type-safe)
- */
-export type OperationClass = (typeof OPERATION_CLASSES)[number];

@@ -10,8 +10,6 @@ export const ClearGoalKeyResultsParamsSchema = z.object({
   goalId: z.string().min(1, 'Goal ID не может быть пустым'),
 });
 
-export type ClearGoalKeyResultsParams = z.infer<typeof ClearGoalKeyResultsParamsSchema>;
-
 export const ClearGoalKeyResultsOutputDataSchema = z.object({
   success: z.literal(true),
   goalId: z.string(),

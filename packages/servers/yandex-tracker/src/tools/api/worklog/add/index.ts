@@ -3,4 +3,4 @@
  */
 
 export { AddWorklogTool } from './add-worklog.tool.js';
-export { AddWorklogParamsSchema, type AddWorklogParams } from './add-worklog.schema.js';
+export { AddWorklogParamsSchema } from './add-worklog.schema.js';

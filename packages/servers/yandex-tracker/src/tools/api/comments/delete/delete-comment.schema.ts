@@ -39,11 +39,6 @@ export const DeleteCommentParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type DeleteCommentParams = z.infer<typeof DeleteCommentParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const DeleteCommentOutputDataSchema = z.object({

@@ -33,8 +33,6 @@ export const CreateQueueLocalFieldParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type CreateQueueLocalFieldParams = z.infer<typeof CreateQueueLocalFieldParamsSchema>;
-
 export const CreateQueueLocalFieldOutputDataSchema = z.object({
   localField: FilteredEntitySchema,
   message: z.string(),

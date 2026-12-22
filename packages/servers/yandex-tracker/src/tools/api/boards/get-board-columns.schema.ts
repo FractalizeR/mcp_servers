@@ -19,8 +19,6 @@ export const GetBoardColumnsParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetBoardColumnsParams = z.infer<typeof GetBoardColumnsParamsSchema>;
-
 export const GetBoardColumnsOutputDataSchema = z.object({
   columns: z.array(FilteredEntitySchema),
   count: z.number(),

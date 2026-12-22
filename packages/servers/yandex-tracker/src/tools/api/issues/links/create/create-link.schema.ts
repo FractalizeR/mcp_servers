@@ -58,11 +58,6 @@ export const CreateLinkParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type CreateLinkParams = z.infer<typeof CreateLinkParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`).
  *
  * Канон `{ total, successful[], failed[] }` (`makeBatchResultSchema`,

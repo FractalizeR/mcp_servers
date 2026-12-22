@@ -25,11 +25,6 @@ export const GetBulkChangeStatusParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type GetBulkChangeStatusParams = z.infer<typeof GetBulkChangeStatusParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  *
  * `operationId`/`message` — всегда присутствуют (эхо запроса и вычисляемый

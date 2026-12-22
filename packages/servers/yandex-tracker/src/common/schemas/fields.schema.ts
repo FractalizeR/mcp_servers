@@ -36,8 +36,3 @@ export const FieldsSchema = z
       'Укажите минимум одно поле для экономии контекста MCP. ' +
       'Поддерживается dot-notation для вложенных полей.'
   );
-
-/**
- * Вывод типа из схемы
- */
-export type Fields = z.infer<typeof FieldsSchema>;

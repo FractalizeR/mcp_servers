@@ -4,6 +4,5 @@
 
 export { AnalyzeIssueDescriptionTool } from './analyze-issue-description.tool.js';
 export { AnalyzeIssueDescriptionParamsSchema } from './analyze-issue-description.schema.js';
-export type { AnalyzeIssueDescriptionParams } from './analyze-issue-description.schema.js';
 export { suggestDescriptionRewrite } from './suggest-description-rewrite.js';
 export type { DescriptionSuggestion } from './suggest-description-rewrite.js';

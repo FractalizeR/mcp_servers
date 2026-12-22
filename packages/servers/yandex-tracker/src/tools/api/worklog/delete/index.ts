@@ -3,4 +3,4 @@
  */
 
 export { DeleteWorklogTool } from './delete-worklog.tool.js';
-export { DeleteWorklogParamsSchema, type DeleteWorklogParams } from './delete-worklog.schema.js';
+export { DeleteWorklogParamsSchema } from './delete-worklog.schema.js';

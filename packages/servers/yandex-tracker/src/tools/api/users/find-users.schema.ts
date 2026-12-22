@@ -38,8 +38,6 @@ export const FindUsersParamsSchema = z
     path: ['cursor'],
   });
 
-export type FindUsersParams = z.infer<typeof FindUsersParamsSchema>;
-
 export const FindUsersOutputDataSchema = z.object({
   users: z.array(FilteredEntitySchema),
   count: z.number(),
