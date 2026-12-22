@@ -9,6 +9,7 @@ export * from './utils/index.js';
 
 // Registry
 export * from './tool-registry/index.js';
+export { parseCategoryFilter } from './tool-registry/parse-category-filter.js';
 
 // MCP Server Adapter (lifecycle + transport, пакет 4.1.B)
 export * from './mcp-server-adapter/index.js';

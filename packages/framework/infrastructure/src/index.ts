@@ -10,5 +10,7 @@ export * from './async/index.js';
 // Logging
 export * from './logging/index.js';
 
+export { parseBoundedInt, resolveLogsDir } from './config.js';
+
 // Types
 export * from './types.js';

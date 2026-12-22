@@ -3,10 +3,11 @@
  */
 
 import { ConfigValidationError } from './config-validation.error.js';
-import { resolve, dirname, join } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { homedir } from 'node:os';
-import type { ServerConfig, LogLevel, ParsedCategoryFilter } from './server-config.interface.js';
+import { parseCategoryFilter } from '@fractalizer/mcp-core';
+import { parseBoundedInt, resolveLogsDir } from '@fractalizer/mcp-infrastructure';
+import type { ServerConfig, LogLevel } from './server-config.interface.js';
 import {
   DEFAULT_API_BASE,
   DEFAULT_LOG_LEVEL,
@@ -22,6 +23,8 @@ import {
   ENV_VAR_NAMES,
   SERVER_NAME,
 } from './constants.js';
+
+export { resolveLogsDir };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -60,161 +63,6 @@ function validateLogLevel(level: string): LogLevel {
     return level as LogLevel;
   }
   return DEFAULT_LOG_LEVEL;
-}
-
-/**
- * Валидация и парсинг таймаута
- */
-function validateTimeout(timeout: string | undefined, defaultValue: number): number {
-  if (!timeout) {
-    return defaultValue;
-  }
-  const parsed = parseInt(timeout, 10);
-  if (isNaN(parsed) || parsed < 5000 || parsed > 120000) {
-    return defaultValue;
-  }
-  return parsed;
-}
-
-/**
- * Парсинг списка отключенных групп инструментов
- *
- * Формат: "category" или "category:subcategory" через запятую
- * Примеры:
- * - "grids,pages" - отключить целые категории
- * - "pages:write,grids:update" - отключить подкатегории
- * - "grids,pages:write,helpers:demo" - смешанный формат
- *
- * @param value - значение переменной окружения DISABLED_TOOL_GROUPS
- * @returns Распарсенная структура отключенных групп
- */
-function parseDisabledToolGroups(value: string | undefined): ParsedCategoryFilter | undefined {
-  // Если не указано или пустая строка - ничего не отключаем
-  if (!value || value.trim() === '') {
-    return undefined;
-  }
-
-  const disabledCategories = new Set<string>();
-  const disabledCategoriesWithSubcategories = new Map<string, Set<string>>();
-
-  const parts = value
-    .split(',')
-    .map((s) => s.trim())
-    .filter((s) => s.length > 0);
-
-  for (const part of parts) {
-    if (part.includes(':')) {
-      // Формат: "category:subcategory"
-      const segments = part.split(':');
-
-      if (segments.length !== 2) {
-        continue; // Пропускаем невалидный формат
-      }
-
-      const [cat, subcat] = segments.map((s) => s.trim().toLowerCase());
-
-      if (!cat || !subcat) {
-        continue; // Пропускаем пустые сегменты
-      }
-
-      let subcategories = disabledCategoriesWithSubcategories.get(cat);
-      if (!subcategories) {
-        subcategories = new Set();
-        disabledCategoriesWithSubcategories.set(cat, subcategories);
-      }
-      subcategories.add(subcat);
-    } else {
-      // Формат: "category" (отключить всю категорию)
-      disabledCategories.add(part.toLowerCase());
-    }
-  }
-
-  // Если ничего не распарсилось, возвращаем undefined
-  if (disabledCategories.size === 0 && disabledCategoriesWithSubcategories.size === 0) {
-    return undefined;
-  }
-
-  return {
-    categories: disabledCategories,
-    categoriesWithSubcategories: disabledCategoriesWithSubcategories,
-    includeAll: false, // Это список отключенных, а не включенных
-  };
-}
-
-/**
- * Валидация retry attempts
- */
-function validateRetryAttempts(value: string | undefined, defaultValue: number): number {
-  if (!value) {
-    return defaultValue;
-  }
-  const parsed = parseInt(value, 10);
-  if (isNaN(parsed) || parsed < 0 || parsed > 10) {
-    return defaultValue;
-  }
-  return parsed;
-}
-
-/**
- * Валидация retry delay
- */
-function validateRetryDelay(
-  value: string | undefined,
-  defaultValue: number,
-  min: number,
-  max: number
-): number {
-  if (!value) {
-    return defaultValue;
-  }
-  const parsed = parseInt(value, 10);
-  if (isNaN(parsed) || parsed < min || parsed > max) {
-    return defaultValue;
-  }
-  return parsed;
-}
-
-/**
- * Валидация batch size
- */
-function validateBatchSize(value: string | undefined, defaultValue: number): number {
-  if (!value) {
-    return defaultValue;
-  }
-  const parsed = parseInt(value, 10);
-  if (isNaN(parsed) || parsed < 1 || parsed > 100) {
-    return defaultValue;
-  }
-  return parsed;
-}
-
-/**
- * Валидация concurrent requests
- */
-function validateConcurrentRequests(value: string | undefined, defaultValue: number): number {
-  if (!value) {
-    return defaultValue;
-  }
-  const parsed = parseInt(value, 10);
-  if (isNaN(parsed) || parsed < 1 || parsed > 50) {
-    return defaultValue;
-  }
-  return parsed;
-}
-
-/**
- * Resolve logs directory path from env or default
- */
-export function resolveLogsDir(
-  logsDirEnv: string | undefined,
-  projectRoot: string,
-  serverName: string,
-  logsSubdir: string
-): string {
-  const trimmed = logsDirEnv?.trim() || undefined;
-  const expanded = trimmed?.startsWith('~/') ? join(homedir(), trimmed.slice(2)) : trimmed;
-  const cacheBase = process.env['XDG_CACHE_HOME'] || join(homedir(), '.cache');
-  return expanded ? resolve(projectRoot, expanded) : join(cacheBase, serverName, logsSubdir);
 }
 
 /**
@@ -273,19 +121,25 @@ export function loadConfig(): ServerConfig {
   const logLevel = validateLogLevel(
     process.env[ENV_VAR_NAMES.LOG_LEVEL]?.trim() || DEFAULT_LOG_LEVEL
   );
-  const requestTimeout = validateTimeout(
+  const requestTimeout = parseBoundedInt(
     process.env[ENV_VAR_NAMES.REQUEST_TIMEOUT],
-    DEFAULT_REQUEST_TIMEOUT
+    DEFAULT_REQUEST_TIMEOUT,
+    5000,
+    120000
   );
 
-  const maxBatchSize = validateBatchSize(
+  const maxBatchSize = parseBoundedInt(
     process.env[ENV_VAR_NAMES.MAX_BATCH_SIZE],
-    DEFAULT_MAX_BATCH_SIZE
+    DEFAULT_MAX_BATCH_SIZE,
+    1,
+    100
   );
 
-  const maxConcurrentRequests = validateConcurrentRequests(
+  const maxConcurrentRequests = parseBoundedInt(
     process.env[ENV_VAR_NAMES.MAX_CONCURRENT_REQUESTS],
-    DEFAULT_MAX_CONCURRENT_REQUESTS
+    DEFAULT_MAX_CONCURRENT_REQUESTS,
+    1,
+    50
   );
 
   const logsDir = resolveLogsDir(
@@ -307,21 +161,23 @@ export function loadConfig(): ServerConfig {
 
   // Парсинг отключенных групп инструментов (негативный фильтр)
   const disabledToolGroupsRaw = process.env[ENV_VAR_NAMES.DISABLED_TOOL_GROUPS];
-  const disabledToolGroups = parseDisabledToolGroups(disabledToolGroupsRaw);
+  const disabledToolGroups = parseCategoryFilter(disabledToolGroupsRaw);
 
-  const retryAttempts = validateRetryAttempts(
+  const retryAttempts = parseBoundedInt(
     process.env[ENV_VAR_NAMES.RETRY_ATTEMPTS],
-    DEFAULT_RETRY_ATTEMPTS
+    DEFAULT_RETRY_ATTEMPTS,
+    0,
+    10
   );
 
-  const retryMinDelay = validateRetryDelay(
+  const retryMinDelay = parseBoundedInt(
     process.env[ENV_VAR_NAMES.RETRY_MIN_DELAY],
     DEFAULT_RETRY_MIN_DELAY,
     100,
     5000
   );
 
-  const retryMaxDelay = validateRetryDelay(
+  const retryMaxDelay = parseBoundedInt(
     process.env[ENV_VAR_NAMES.RETRY_MAX_DELAY],
     DEFAULT_RETRY_MAX_DELAY,
     1000,
