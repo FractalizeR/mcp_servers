@@ -23,7 +23,12 @@ import { InMemoryCacheManager } from '@fractalizer/mcp-infrastructure';
 import { YandexTrackerFacade } from '#tracker_api/facade/yandex-tracker.facade.js';
 
 // Tool Registry
-import { bindToolClasses, ToolRegistry, ConfiguredToolAccessPolicy } from '@fractalizer/mcp-core';
+import {
+  bindOperationClasses,
+  bindToolClasses,
+  ToolRegistry,
+  ConfiguredToolAccessPolicy,
+} from '@fractalizer/mcp-core';
 import { createLiveScopeGuardFromEnv } from '#live_scope';
 
 // Resource Registry (пакет 5.1.C.tracker) — provider'ы issue/queue/project
@@ -137,45 +142,17 @@ function bindCacheLayer(container: Container): void {
  * - Проверяет, что класс является функцией-конструктором
  */
 function bindOperations(container: Container): void {
-  for (const OperationClass of OPERATION_CLASSES) {
-    // Validate operation class - check type first
-    if (typeof OperationClass !== 'function') {
-      throw new Error(
-        '[DI Validation Error] Operation must be a constructor function. ' +
-          `Received: ${typeof OperationClass}`
-      );
-    }
-
-    // Now safe to access .name
-    const className = OperationClass.name;
-    if (!className) {
-      throw new Error(
-        '[DI Validation Error] Operation class must have a name. ' +
-          'Ensure the class is properly defined and not minified.'
-      );
-    }
-
-    const symbol = Symbol.for(className);
-
-    // Factory function для создания операции
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const factory = (): any => {
-      const httpClient = container.get<IHttpClient>(TYPES.HttpClient);
-      const cacheManager = container.get<CacheManager>(TYPES.CacheManager);
-      const loggerInstance = container.get<Logger>(TYPES.Logger);
-      const configInstance = container.get<ServerConfig>(TYPES.ServerConfig);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return new (OperationClass as any)(httpClient, cacheManager, loggerInstance, configInstance);
-    };
-
-    // Двойная регистрация:
-    // 1. Symbol-based (для обратной совместимости со старым кодом)
-    container.bind(symbol).toDynamicValue(factory);
-
-    // 2. Class-based (для новых сервисов с декораторами @inject)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    container.bind(OperationClass as any).toDynamicValue(factory);
-  }
+  bindOperationClasses(
+    container,
+    OPERATION_CLASSES,
+    (Operation) =>
+      new Operation(
+        container.get<IHttpClient>(TYPES.HttpClient),
+        container.get<CacheManager>(TYPES.CacheManager),
+        container.get<Logger>(TYPES.Logger),
+        container.get<ServerConfig & { maxFileSize?: number }>(TYPES.ServerConfig)
+      )
+  );
 }
 
 /**
@@ -290,6 +267,10 @@ export async function createContainer(config: ServerConfig): Promise<Container> 
 
   // 3. Tools (facade, logger)
   bindTools(container);
+  // Публичные TYPES и прежние ключи по имени класса разделяют одну фабрику.
+  for (const [name, token] of Object.entries({ ...OPERATION_SYMBOLS, ...TOOL_SYMBOLS })) {
+    container.bind(token).toService(Symbol.for(name));
+  }
 
   // 4. ToolRegistry
   bindToolRegistry(container, config);

@@ -4,6 +4,7 @@
 
 export { ToolRegistry } from './tool-registry.js';
 export { bindToolClasses } from './bind-tool-classes.js';
+export { bindOperationClasses } from './bind-operation-classes.js';
 export { ToolFilterService } from './tool-filter.service.js';
 export { ToolSorter } from './tool-sorter.js';
 export type { ToolConstructor, ParsedCategoryFilter } from './types.js';

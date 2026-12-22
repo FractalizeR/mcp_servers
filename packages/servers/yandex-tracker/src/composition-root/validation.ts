@@ -51,5 +51,6 @@ export function validateUniqueClassNames(
  */
 export function validateDIRegistrations(): void {
   validateUniqueClassNames(TOOL_CLASSES, 'Tool');
-  validateUniqueClassNames(OPERATION_CLASSES, 'Operation');
+  // Оба списка используют Symbol.for(имя класса). Имена инструментов уже уникальны.
+  validateUniqueClassNames([...TOOL_CLASSES, ...OPERATION_CLASSES], 'Operation');
 }

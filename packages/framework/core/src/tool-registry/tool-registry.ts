@@ -88,6 +88,9 @@ export class ToolRegistry {
    */
   private registerTool(tools: Map<string, BaseTool>, tool: BaseTool): void {
     const { name } = tool.getDefinition();
+    if (tools.has(name)) {
+      throw new Error(`[DI Validation Error] Duplicate public tool name: ${name}`);
+    }
     tools.set(name, tool);
     this.logger.debug(`Зарегистрирован инструмент: ${name}`);
   }
