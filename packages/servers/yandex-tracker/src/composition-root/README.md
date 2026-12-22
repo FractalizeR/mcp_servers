@@ -76,13 +76,12 @@ export const TOOL_CLASSES = [
 
 **2. ВСЁ ОСТАЛЬНОЕ АВТОМАТИЧЕСКИ:**
 
-- **types.ts:** Символы генерируются из `TOOL_CLASSES.map(ToolClass.name)`
-- **container.ts:** Loop по `TOOL_CLASSES` регистрирует все tools
-- **ToolRegistry:** Извлекает все tools из контейнера через `TOOL_CLASSES`
+- `bindTools` передаёт `TOOL_CLASSES` в `bindToolClasses` из Core. Фабрика получает фасад и логгер из локального контейнера.
+- `ToolRegistry` разрешает те же классы по `Symbol.for(ToolClass.name)`. В Tracker это происходит уже при подготовке ресурсов.
 
 **Результат:** 1 строка вместо ~30 строк boilerplate кода.
 
-**Эталон:** `src/composition-root/container.ts:189-199` (bindTools)
+**Эталон:** [bindTools](container.ts)
 
 
 ## 🛡️ Защита от коллизий имён
@@ -93,7 +92,9 @@ export const TOOL_CLASSES = [
 
 ### 1. Namespace префиксы
 
-DI система автоматически генерирует символы с namespace префиксами:
+`types.ts` генерирует символы с префиксами для `TYPES`. Учитывай, что фактическая
+привязка инструментов использует имя класса без префикса, поэтому сами имена
+классов тоже должны быть уникальны.
 
 ```typescript
 // types.ts
