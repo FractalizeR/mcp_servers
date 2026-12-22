@@ -22,8 +22,6 @@ export const GetResourcesParamsSchema = z.object({
   responseMode: collectionResponseModeParamSchema({ itemsNoun: 'ресурсов' }),
 });
 
-export type GetResourcesParams = z.infer<typeof GetResourcesParamsSchema>;
-
 /**
  * Схема поля `summary` результата (пакет 5.1.C.wiki).
  *
@@ -37,5 +35,3 @@ export const GetResourcesSummarySchema = z.object({
   next_cursor: z.string().optional(),
   prev_cursor: z.string().optional(),
 });
-
-export type GetResourcesSummary = z.infer<typeof GetResourcesSummarySchema>;

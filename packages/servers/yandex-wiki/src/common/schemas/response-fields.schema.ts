@@ -37,11 +37,6 @@ export const ResponseFieldsSchema = z
   );
 
 /**
- * Type inference from schema
- */
-export type ResponseFields = z.infer<typeof ResponseFieldsSchema>;
-
-/**
  * Optional fields schema for tools where fields filtering is optional
  */
 export const OptionalResponseFieldsSchema = z
@@ -49,5 +44,3 @@ export const OptionalResponseFieldsSchema = z
   .optional()
   .default([])
   .describe('Необязательный список полей ответа. Если не указан — возвращаются все поля.');
-
-export type OptionalResponseFields = z.infer<typeof OptionalResponseFieldsSchema>;

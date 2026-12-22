@@ -17,5 +17,3 @@ export const AttachmentOutputSchema = z.object({
   check_status: z.enum(['check', 'ready', 'deleted', 'infected', 'error']).optional(),
   has_preview: z.boolean().optional(),
 });
-
-export type AttachmentOutput = z.infer<typeof AttachmentOutputSchema>;

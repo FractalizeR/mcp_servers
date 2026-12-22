@@ -15,5 +15,3 @@ export const GetCommentThreadParamsSchema = z.object({
     .describe('Размер страницы (default: 50, max: 100)'),
   responseMode: collectionResponseModeParamSchema({ itemsNoun: 'комментариев треда' }),
 });
-
-export type GetCommentThreadParams = z.infer<typeof GetCommentThreadParamsSchema>;

@@ -16,12 +16,8 @@ export const SearchResultOutputSchema = z.object({
   modified_at: z.string().optional(),
 });
 
-export type SearchResultOutput = z.infer<typeof SearchResultOutputSchema>;
-
 /** Поле `summary` результата yw_search — пагинация. */
 export const SearchSummarySchema = z.object({
   next_cursor: z.string().optional(),
   prev_cursor: z.string().optional(),
 });
-
-export type SearchSummary = z.infer<typeof SearchSummarySchema>;

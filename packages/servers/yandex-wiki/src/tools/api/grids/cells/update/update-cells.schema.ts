@@ -26,8 +26,6 @@ export const UpdateCellsParamsSchema = z.object({
     ),
 });
 
-export type UpdateCellsParams = z.infer<typeof UpdateCellsParamsSchema>;
-
 export const UpdateCellsOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,

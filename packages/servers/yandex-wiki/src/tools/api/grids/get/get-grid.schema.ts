@@ -10,8 +10,6 @@ export const GetGridParamsSchema = z.object({
   sort: z.string().optional().describe('Сортировка (column_slug:asc|desc)'),
 });
 
-export type GetGridParams = z.infer<typeof GetGridParamsSchema>;
-
 export const GetGridOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,

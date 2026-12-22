@@ -40,8 +40,6 @@ export const AddRowsParamsSchema = z.object({
   after_row_id: z.string().optional().describe('ID строки, после которой вставить'),
 });
 
-export type AddRowsParams = z.infer<typeof AddRowsParamsSchema>;
-
 export const AddRowsOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,

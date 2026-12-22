@@ -20,8 +20,6 @@ export const MoveRowsParamsSchema = z.object({
   rows_count: z.number().int().min(1).optional().describe('Количество строк для перемещения'),
 });
 
-export type MoveRowsParams = z.infer<typeof MoveRowsParamsSchema>;
-
 export const MoveRowsOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,

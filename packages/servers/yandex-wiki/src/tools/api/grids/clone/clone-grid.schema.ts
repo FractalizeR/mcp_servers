@@ -7,8 +7,6 @@ export const CloneGridParamsSchema = z.object({
   with_data: z.boolean().optional().describe('Копировать с данными (default: false)'),
 });
 
-export type CloneGridParams = z.infer<typeof CloneGridParamsSchema>;
-
 export const CloneGridOutputDataSchema = z.object({
   message: z.string(),
   status_url: z.string(),

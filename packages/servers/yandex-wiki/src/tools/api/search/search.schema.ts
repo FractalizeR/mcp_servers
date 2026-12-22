@@ -47,5 +47,3 @@ export const SearchParamsSchema = z.object({
   filters: SearchFiltersSchema.optional().describe('Дополнительные фильтры поиска'),
   responseMode: collectionResponseModeParamSchema({ itemsNoun: 'результатов поиска' }),
 });
-
-export type SearchParams = z.infer<typeof SearchParamsSchema>;

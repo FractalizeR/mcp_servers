@@ -24,5 +24,3 @@ export const PageAccessOutputSchema = z.object({
   user: PageAccessUserOutputSchema.optional(),
   group: PageAccessGroupOutputSchema.optional(),
 });
-
-export type PageAccessOutput = z.infer<typeof PageAccessOutputSchema>;

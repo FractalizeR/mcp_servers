@@ -14,8 +14,6 @@ export const UploadAttachmentParamsSchema = z.object({
     ),
 });
 
-export type UploadAttachmentParams = z.infer<typeof UploadAttachmentParamsSchema>;
-
 export const UploadAttachmentOutputDataSchema = z.object({
   idx: z.number(),
   attachment: AttachmentOutputSchema,

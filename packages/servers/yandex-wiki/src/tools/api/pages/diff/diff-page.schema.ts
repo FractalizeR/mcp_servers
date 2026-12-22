@@ -8,8 +8,6 @@ export const DiffPageParamsSchema = z.object({
     .describe('Предлагаемое новое содержимое страницы для сравнения с текущим (не сохраняется)'),
 });
 
-export type DiffPageParams = z.infer<typeof DiffPageParamsSchema>;
-
 const LineDiffEntryOutputSchema = z.object({
   op: z.enum(['equal', 'remove', 'add']),
   text: z.string(),

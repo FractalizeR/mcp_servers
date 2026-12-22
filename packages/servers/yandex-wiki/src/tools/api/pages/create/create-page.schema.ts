@@ -29,8 +29,6 @@ export const CreatePageParamsSchema = z.object({
   is_silent: z.boolean().optional().describe('Не уведомлять подписчиков'),
 });
 
-export type CreatePageParams = z.infer<typeof CreatePageParamsSchema>;
-
 export const CreatePageOutputDataSchema = z.object({
   message: z.string(),
   page: PageOutputSchema,

@@ -6,8 +6,6 @@ export const DeleteCommentParamsSchema = z.object({
   comment_id: z.number().int().positive().describe('ID удаляемого комментария'),
 });
 
-export type DeleteCommentParams = z.infer<typeof DeleteCommentParamsSchema>;
-
 export const DeleteCommentOutputDataSchema = z.object({
   idx: z.number(),
   comment_id: z.number(),

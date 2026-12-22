@@ -17,8 +17,6 @@ export const CreateCommentParamsSchema = z.object({
   thread_id: z.number().int().positive().optional().describe('ID треда комментариев'),
 });
 
-export type CreateCommentParams = z.infer<typeof CreateCommentParamsSchema>;
-
 export const CreateCommentOutputDataSchema = z.object({
   idx: z.number(),
   comment: CommentOutputSchema,

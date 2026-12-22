@@ -61,8 +61,6 @@ export const AddColumnsParamsSchema = z.object({
   position: z.number().int().min(0).optional().describe('Позиция вставки (0 - в начало)'),
 });
 
-export type AddColumnsParams = z.infer<typeof AddColumnsParamsSchema>;
-
 export const AddColumnsOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,

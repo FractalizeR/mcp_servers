@@ -17,8 +17,6 @@ export const GetPageParamsSchema = z.object({
   responseFields: OptionalResponseFieldsSchema,
 });
 
-export type GetPageParams = z.infer<typeof GetPageParamsSchema>;
-
 /** Данные успешного результата (см. GetPageTool.execute) — вход buildOutputSchema() */
 export const GetPageOutputDataSchema = z.object({
   page: PageOutputSchema,

@@ -17,8 +17,6 @@ export const RemoveRowsParamsSchema = z.object({
     ),
 });
 
-export type RemoveRowsParams = z.infer<typeof RemoveRowsParamsSchema>;
-
 export const RemoveRowsOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,
