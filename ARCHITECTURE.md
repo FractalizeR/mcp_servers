@@ -324,14 +324,9 @@ MCP Definition (runtime)
 
 ### Implementation
 
-**Tool class:**
-```typescript
-export class GetIssuesTool extends BaseTool<typeof GetIssuesSchema> {
-  getDefinition(): ToolDefinition {
-    return generateDefinitionFromSchema(this.metadata, GetIssuesSchema);
-  }
-}
-```
+**Tool class:** `ValidatedTool` uses `getParamsSchema()` for both the MCP definition
+and validation. `executeValidated()` receives the parsed output, including defaults
+and transformations. See [GetQueueTool](packages/servers/yandex-tracker/src/tools/api/queues/get-queue.tool.ts).
 
 **Generator (`@fractalizer/mcp-core`):**
 - Uses Zod v4 native `toJSONSchema()` API
@@ -423,7 +418,7 @@ const results = await executor.execute(
 
 ## 🔧 Dependency Injection (Yandex Tracker)
 
-**Approach:** InversifyJS v7 with Symbol-based tokens
+**Approach:** InversifyJS with symbol tokens and class aliases for operations
 
 **Structure:**
 ```
@@ -452,8 +447,8 @@ packages/servers/yandex-tracker/src/composition-root/
 
 **Единственный рубильник состава:** `DISABLED_TOOL_GROUPS` (env, по умолчанию пустой — ничего
 не отключено). Отключённая группа не только скрывается из `tools/list`, но и не вызывается через
-`tools/call` — та же policy, что применяется к списку. Неизвестное имя группы — предупреждение
-в stderr с перечнем допустимых значений, не молчание и не падение.
+`tools/call` — та же policy, что применяется к списку. Неизвестное имя группы игнорируется
+без предупреждения. Проверяй состав каталога после изменения настроек.
 
 **Устаревшие переменные:** env-переменные прежнего режима discovery удалены целиком (не оставлены
 no-op). Если в конфиге клиента такая переменная всё ещё выставлена, сервер печатает предупреждение
@@ -568,7 +563,9 @@ npm run test --workspace=@fractalizer/mcp-core  # Single package
 
 1. Create `packages/servers/yandex-tracker/src/tracker_api/api_operations/{feature}/{action}/{name}.operation.ts`
 2. Extend `BaseOperation`
-3. Add facade method
+3. Inject the operation into the existing operations container or directly into
+   the subject service (e.g. components). Expose a facade method. For queues,
+   call the operation through `QueueOperationsContainer` without a pass-through service.
 4. Register in `packages/servers/yandex-tracker/src/composition-root/definitions/operation-definitions.ts`
 5. Tests + `npm run validate`
 

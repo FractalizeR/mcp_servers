@@ -357,7 +357,7 @@ YANDEX_TRACKER_RETRY_MAX_DELAY=30000
 
 Доступные подкатегории: `read`, `write`, `delete`, `workflow`, `links`, `attachments`, `bulk`, `worklog`
 
-Неизвестное имя группы — предупреждение в stderr с перечнем допустимых значений, не молчание и не падение.
+Неизвестная группа игнорируется без предупреждения. После изменения фильтра проверь список инструментов в клиенте.
 
 **Примеры использования:**
 ```bash
@@ -511,7 +511,7 @@ npm run mcp:disconnect      # Отключить / npm run mcp:status — ста
 ### Технологический стек
 
 - **TypeScript** (strict mode, без `any`)
-- **InversifyJS v7** (Dependency Injection)
+- **InversifyJS** (Dependency Injection)
 - **Zod** (валидация параметров)
 - **Axios** (HTTP клиент, через @fractalizer/mcp-infrastructure)
 - **Pino** (структурированное логирование с ротацией)

@@ -1,6 +1,6 @@
 # CLAUDE.md — Руководство для ИИ агентов (Monorepo)
 
-**MCP Framework & Yandex Tracker Server**
+**MCP Framework, Yandex Tracker и Yandex Wiki**
 
 ## 🎯 МЕТА: Правила ведения документации
 
@@ -11,7 +11,8 @@
 Единственный источник — `scripts/validate-docs-size.ts` (константы `DOC_LIMITS`,
 `PACKAGE_README_LIMITS`, `TEST_README_LIMITS`): жёсткий лимит и целевое значение
 на каждый тип документа. Превышение на 10% допустимо с
-`<!-- LIMIT_EXCEPTION: причина -->`. Проверка — `npm run validate:docs`.
+`<!-- LIMIT_EXCEPTION: причина -->`. Из корня: `npm run validate:docs` для пакетов,
+`npm run validate:docs:root` для корневых документов.
 Типовая структура документов — [DOC_STANDARDS.md](./DOC_STANDARDS.md).
 
 ### Правила сокращения (по приоритету)
@@ -55,12 +56,17 @@
 
 **Перед началом работы:**
 1. 📖 **Этот файл** (CLAUDE.md) — правила monorepo
-2. 📖 **[ARCHITECTURE.md](./ARCHITECTURE.md)** — понимание архитектуры monorepo
-3. 📖 **@DOCS.md** — навигация по всей документации проекта
+2. [ARCHITECTURE.md](./ARCHITECTURE.md) — архитектура monorepo
+3. [DOCS.md](./DOCS.md) — навигация по документации
+
+Перед добавлением сервера или выпуском открой [чек-лист](./MCP_SERVER_CHECKLIST.md).
+Перед правкой сервера прочитай его инструкции: [Tracker](packages/servers/yandex-tracker/CLAUDE.md)
+или [Wiki](packages/servers/yandex-wiki/CLAUDE.md), а также [стратегию тестирования](packages/servers/TESTING_STRATEGY.md).
 
 ## 📦 Структура monorepo
 
-`packages/framework/*` — переиспользуемый каркас, `packages/servers/*` — MCP-серверы.
+`packages/framework/*` — переиспользуемый каркас, `packages/servers/*` — [MCP-серверы](packages/servers/README.md),
+`packages/wrappers/*` — npm-обёртки для запуска без scope.
 
 - **Infrastructure** (`@fractalizer/mcp-infrastructure`) — HTTP, кеш, логирование, async —
   [README](packages/framework/infrastructure/README.md)
@@ -117,7 +123,7 @@ import { MCP_TOOL_PREFIX } from '#constants';
 import { YandexTrackerFacade } from '#tracker_api/facade/yandex-tracker.facade.js';
 ```
 
-**Доступные # префиксы:** `#tracker_api/*`, `#tools/*`, `#composition-root/*`, `#cli/*`, `#constants`, `#common/*`, `#integration/*`, `#helpers/*`
+Префиксы `#` сверяй с `imports` ближайшего `package.json`.
 
 **❌ НЕ используй @ алиасы:**
 ```typescript
@@ -135,7 +141,9 @@ import { Foo } from '@tracker_api/foo.js'; // WRONG! Use #tracker_api
 
 ### 5. Автогенерация MCP Definition из Schema
 
-**Zod schema = единственный источник истины. Используй `generateDefinitionFromSchema(metadata, schema)` вместо отдельных `*.definition.ts` файлов (устарело).** Детали: [ARCHITECTURE.md](./ARCHITECTURE.md#schema-to-definition-generator)
+Для обычного инструмента используй `ValidatedTool`: верни Zod-схему методом `getParamsSchema()`,
+обработай её выход `ToolInput` в `executeValidated`. Отдельный `*.definition.ts` не создавай.
+Для raw API и ping сохраняй особый порядок проверок `BaseTool`.
 
 ### 6. Single Responsibility Principle (SRP)
 - Один класс = один файл = одна ответственность
@@ -144,43 +152,16 @@ import { Foo } from '@tracker_api/foo.js'; // WRONG! Use #tracker_api
 
 ### 7. Консистентность npm скриптов
 
-**Все workspaces ОБЯЗАНЫ иметь одинаковый набор базовых команд:**
-- `build` — `tsc -b`, у серверов затем `npm run build:bundle`
-- `clean` — `rimraf dist` (только артефакты сборки)
-- `lint` — `eslint src [scripts] --ext .ts --max-warnings=N` (N — бюджет, см. «Уровни правил»)
-- `lint:fix` — то же с `--fix`, без бюджета
-- `lint:quiet` — `npm run lint -- --quiet` (бюджет живёт в одном месте на пакет)
-- `format` — `prettier --write "src/**/*.ts" "tests/**/*.ts"`
-- `format:check` — `prettier --check "src/**/*.ts" "tests/**/*.ts"`
-- `test` — `vitest run`
-- `test:coverage` — `vitest run --coverage`
-- `test:quiet` — `vitest run --reporter=dot --silent`
-- `test:verbose` — `vitest run --reporter=verbose`
-- `test:watch` — `vitest watch`
-- `typecheck` — `tsc --noEmit`
-- `typecheck:scripts` — `tsc --noEmit -p tsconfig.scripts.json` (где есть `scripts`)
-- `typecheck:tests` — `tsc --noEmit -p tsconfig.tests.json` (во всех пакетах)
-- `validate` — полная валидация (все шаги, полный вывод)
-- `validate:quiet` — те же шаги, минимальный вывод (для ИИ агентов)
-
-**Корневой package.json:**
-- Делегирует команды через `--workspaces --if-present`
-- `clean` — только артефакты, `clean:all` — включая node_modules
-- `validate` / `validate:quiet` — единый пайплайн через `scripts/validate.sh [--quiet]`
-  - Шаги: build, lint, typecheck, typecheck:scripts, typecheck:tests, test, test:smoke, test:smoke:server, cpd, depcruise, validate:docs, validate:tools, coverage:check, knip:root, lint:servers-scripts, lint:root-scripts, typecheck:scripts:root
-  - Quiet mode: lint:quiet, test:quiet, cpd:quiet + `--output-logs=errors-only`
-  - **Добавить новый шаг:** только в `scripts/validate.sh` — оба режима обновятся автоматически
-  - ⚠️ Шаг в `TURBO_TASKS_COMMON` действует **только на пакеты, где задача объявлена**:
-    `turbo run` остальные молча пропускает. `coverage:check` есть только у трекера —
-    это «шаг одного пакета», а не общий гейт, и появление третьего сервера этого не
-    заметит
-
-**Режимы вывода (для экономии токенов ИИ):**
-- **Обычный** (`test`, `lint`) — для разработчиков, подробный вывод
-- **Quiet** (`test:quiet`, `lint:quiet`) — для ИИ агентов, только ошибки
-- **Verbose** (`test:verbose`) — для отладки, максимум деталей
-
-**ВАЖНО для ИИ агентов:** Используй `npm run validate:quiet` вместо `validate`
+- Полную проверку запускай из корня: `npm run validate:quiet`. Оба режима
+  [validate.sh](scripts/validate.sh) запускают `test:coverage`, проверки границ,
+  матриц и архивов. Локальный `validate` пакета их полностью не покрывает.
+- Обязательную задачу добавляй в `package.json` нужных пакетов, [turbo.json](turbo.json),
+  оба режима `validate.sh` и [workspace-checks.ts](scripts/workspace-checks.ts):
+  Turbo молча пропускает необъявленные команды.
+- Новому серверу с первого инструмента нужны `coverage:check`, генератор и
+  `tests/COVERAGE_MATRIX.md`. Правила и исключение Wiki — [§8.4](MCP_SERVER_CHECKLIST.md#84-матрица-инструментов).
+- Сохраняй команды разработки по образцу соседнего пакета: `clean`, `lint:fix`,
+  `format`, `format:check`, `test`, `test:quiet`, `test:verbose`, `test:watch`, `validate`, `validate:quiet`.
 
 ### 8. Защищённые директории (НЕ ТРОГАТЬ!)
 
@@ -210,7 +191,7 @@ import { Foo } from '@tracker_api/foo.js'; // WRONG! Use #tracker_api
    - В плане не должно быть примеров кода. Только инструкции по архитектуре.
 4. **Согласуй детальный план** с пользователем, внеси правки
 5. **После каждого этапа ОБЯЗАТЕЛЬНО:**
-   1. Провалидировать: `npm run validate`, исправить ошибки
+   1. Провалидировать из корня: `npm run validate:quiet`, исправить ошибки
    2. Отметить прогресс в файлах плана
    3. Если финальная валидация показывает, что весь план успешно выполнен, после завершения последнего шага план надо удалить.
    4. Коммит с описанием этапа на русском языке (если ветка `main` или `master` - спроси разрешение)
@@ -243,9 +224,9 @@ import { Foo } from '@tracker_api/foo.js'; // WRONG! Use #tracker_api
 себе как к агенту и без перезапуска сессии. Команды запускаются из каталога пакета сервера:
 
 ```bash
-npm run tools:list -- --json
+npm run tools:list
 npm run tools:call -- fr_yandex_tracker_get_issues '{"issueIds":["TEST-1"],"fields":["key","summary"]}'
-npm run tools:batch -- calls.jsonl --dangerously-allow-write
+npm run tools:batch -- calls.jsonl
 ```
 
 Имена инструментов всегда с префиксом сервера (`fr_yandex_tracker_`, `yw_` —
@@ -264,43 +245,22 @@ npm run tools:batch -- calls.jsonl --dangerously-allow-write
 
 ## 📊 Инструменты качества кода
 
-**Метрики сложности (ESLint, framework / server):**
-- `complexity: 10 / 15` — цикломатическая сложность
-- `sonarjs/cognitive-complexity: 15` — когнитивная сложность (важнее!)
-- `max-depth: 4 / 5` — глубина вложенности
-- `max-lines: 400` — строк в файле
-- `max-lines-per-function: 50 / 75` — строк в функции
-- `max-params: 4 / 5` — параметров функции
+- `npm run quality` — Knip, CPD и depcruise. Межпакетные дубли проверяй через `npm run cpd:root`.
+- Бюджеты ESLint `--max-warnings` в манифестах пакетов только снижай.
+  Пороги [Vitest](vitest.shared.ts) не ослабляй.
 
-**Проверки:** `validate` (полная), `quality` (cpd + depcruise + knip),
-`cpd` / `cpd:report` (дублирование, порог 5%).
+## Выпуск
 
-**Пороги тестового покрытия (vitest):**
-- Lines: 80%, Functions: 80%, Branches: 75%, Statements: 80%
-
-**Уровни правил:**
-- `error` — блокирует коммит/CI немедленно
-- `warn` — метрики сложности; сборку сами не роняют, поэтому `lint` несёт храповик
-  `--max-warnings=N`, считаемый и под `--quiet`. Бюджеты: infra 6, cli 17, core 27,
-  dev-client 3, tracker 30, wiki 6, корневой `scripts/` 0. **Двигать только вниз.**
-
-## 📖 Работа с конкретными компонентами
-
-**Framework пакеты (infrastructure, core):**
-- Универсальные, переиспользуемые компоненты
-- НЕ должны зависеть от доменной логики (Yandex Tracker)
-- См. README.md в каждом пакете для API и примеров
-
-**Yandex Tracker (packages/servers/yandex-tracker):**
-- Доменная логика Яндекс.Трекера
-- MCP tools, API operations, entities, DTO
-- **ОБЯЗАТЕЛЬНО прочитай:** [packages/servers/yandex-tracker/CLAUDE.md](packages/servers/yandex-tracker/CLAUDE.md)
+Единственный издатель — [GitHub Actions](.github/workflows/release.yml).
+Для публичного сервера подготовь wrapper и MCPB. Зарегистрируй оба npm-пакета
+в Release Please и настрой npm Trusted Publisher по [§12](MCP_SERVER_CHECKLIST.md#12-выпуск).
+Не публикуй вручную. При сбое повторяй только упавшие jobs исходного запуска.
 
 ## 📋 Автоматический коммит
 
 **Коммить автоматически ТОЛЬКО если:**
 1. ✅ Задача завершена (все TODO выполнены)
-2. ✅ `npm run validate` успешна (если применимо)
+2. ✅ Корневая `npm run validate:quiet` успешна (если применимо)
 3. ✅ Трогал инструменты сервера — прогнан `npm run tools:batch` по затронутым кейсам (см. выше)
 4. ✅ Нет вопросов к пользователю
 
@@ -316,15 +276,3 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
 **Лимиты:** body ≤100 символов на строку, заголовок ≤72 символа
-
-## 🔗 ДОПОЛНИТЕЛЬНО
-
-- **Чеклист разработки MCP сервера:** [MCP_SERVER_CHECKLIST.md](./MCP_SERVER_CHECKLIST.md)
-- **Архитектура monorepo:** [ARCHITECTURE.md](./ARCHITECTURE.md)
-- **Framework packages:**
-  - [Infrastructure API](packages/framework/infrastructure/README.md)
-  - [CLI Framework](packages/framework/cli/README.md)
-  - [Core API](packages/framework/core/README.md)
-- **Yandex Tracker:**
-  - [Yandex Tracker CLAUDE.md](packages/servers/yandex-tracker/CLAUDE.md)
-  - [Yandex Tracker README.md](packages/servers/yandex-tracker/README.md)

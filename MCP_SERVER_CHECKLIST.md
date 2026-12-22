@@ -1,496 +1,130 @@
-# Чеклист разработки MCP сервера
+# Чек-лист разработки MCP-сервера
 
-**Reference implementation:** [packages/servers/yandex-tracker](packages/servers/yandex-tracker/)
+Начни с [карты точек входа и команд](packages/servers/README.md).
+За основу бери [Wiki](packages/servers/yandex-wiki/), для матрицы — [Tracker](packages/servers/yandex-tracker/).
 
----
+## 1. Пакет
 
-## 1. Структура проекта
+- [ ] Создай `packages/servers/<имя>` с именем `@fractalizer/mcp-server-<имя>`.
+  Сверь [package.json](packages/servers/yandex-wiki/package.json), [tsconfig](packages/servers/yandex-wiki/tsconfig.json),
+  конфиги тестов, скриптов, ESLint и Vitest. Обнови lock-файл из корня.
+- [ ] Раздели библиотечный `src/index.ts` без запуска процесса, `src/server.ts` с вызовом
+  `runStdioServer` и CLI. Используй [defineServerConfig](packages/servers/yandex-wiki/tsup.config.ts).
+  Проверь `exports`, `types`, `bin`, `files` и зависимости времени выполнения. `mcp-dev-client` — только для разработки.
+- [ ] В README укажи установку, обязательные переменные, инструменты и побочные эффекты.
 
-### 1.1 Обязательные директории
-- [ ] `src/` — исходный код
-- [ ] `src/index.ts` — главная точка входа MCP сервера
-- [ ] `src/config/` — загрузка конфигурации из ENV
-- [ ] `src/cli/` — CLI для подключения к MCP клиентам
-- [ ] `src/composition-root/` — DI контейнер (InversifyJS)
-- [ ] `src/tools/` — MCP инструменты
-- [ ] `src/common/schemas/` — переиспользуемые Zod схемы
-- [ ] `tests/` — тесты (зеркально `src/`)
-- [ ] `tests/smoke/` — smoke тесты
-- [ ] `tests/helpers/` — test utilities и fixtures
-- [ ] `scripts/` — служебные скрипты
+## 2. Конфигурация
 
-### 1.2 Entry Point (src/index.ts) — КРИТИЧНО!
-```typescript
-// В конце файла ОБЯЗАТЕЛЬНО должен быть вызов main():
-export { main };
+- [ ] Задай уникальный `MCP_TOOL_PREFIX` с завершающим `_` в `src/constants.ts`.
+  Добавь [ping](packages/servers/yandex-wiki/src/tools/ping.metadata.ts) в корень `src/tools/`:
+  `SYSTEM`, `health`, `CRITICAL`, без записи и запроса согласия.
+- [ ] В `src/config/` оставь авторизацию, значения по умолчанию, ограничения и сообщения сервера.
+  Общие проверки чисел и путей логов бери из infrastructure. Выводи диагностику в stderr.
 
-// Запуск сервера
-main().catch((error) => {
-  console.error('Unhandled error:', error);
-  process.exit(1);
-});
-```
+## 3. Инструмент
 
-**⚠️ ТИПИЧНАЯ ОШИБКА:** Экспорт `main` без вызова → сервер не запускается!
+- [ ] По [примеру get_issues](packages/servers/yandex-tracker/src/tools/api/issues/get/)
+  раздели `*.schema.ts`, `*.metadata.ts`, `*.tool.ts` и реэкспорты.
+  Задай `METADATA`: имя через `buildToolName`, категорию, описание, теги, приоритет,
+  `outputSchema`, аннотации, `redactionAllowlist` и согласие для записи и удаления.
+- [ ] Для обычного входа используй [ValidatedTool](packages/framework/core/src/tools/base/validated-tool.ts).
+  `getParamsSchema()` оставь методом прототипа для проверки регистрации. В `executeValidated`
+  принимай `ToolInput` от этой схемы с применёнными преобразованиями и значениями по умолчанию.
+  Для особого порядка проверок (raw API, ping) сверь реализацию на `BaseTool`.
 
-### 1.3 Конфигурация package.json
-```json
-{
-  "bin": {
-    "mcp-server-{name}": "./dist/{name}.bundle.cjs",
-    "mcp-connect": "./dist/cli/bin/mcp-connect.js"
-  },
-  "scripts": {
-    "build": "tsc -b && npm run build:bundle",
-    "build:bundle": "tsx ../scripts/increment-build.ts && tsup",
-    "test:smoke": "vitest run tests/smoke",
-    "test:smoke:server": "tsx scripts/smoke-test-server.ts",
-    "validate": "npm run lint && npm run typecheck && npm run test && npm run test:smoke && npm run test:smoke:server && npm run cpd && npm run depcruise && npm run validate:docs",
-    "validate:tools": "tsx scripts/validate-tool-registration.ts"
-  }
-}
-```
+## 4. Чтение
 
-**Два типа smoke тестов (обязательно оба):**
-- `test:smoke` — vitest тесты для проверки DI, lifecycle, definition generation
-- `test:smoke:server` — запуск реального процесса + JSON-RPC проверка
+- [ ] Для выборки полей используй `FieldsSchema` и `ResponseFieldFilter`. Сохрани
+  идентификаторы, проверь предупреждения о полях без значений и частичный успех batch.
+  Не возвращай `fieldsReturned` — см. [проверку схем](scripts/check-tool-contract-ratchet.ts).
 
-Перед добавлением сервера сверь [обязательные проверки](packages/servers/TESTING_STRATEGY.md).
-Корневая валидация проверяет манифесты до запуска Turbo, включая `test:raw-wire`,
-`typecheck:scripts`, `test:coverage` и `coverage:check`. Пример выше показывает часть команд.
+## 5. Доступ
 
----
+- [ ] Разбирай `DISABLED_TOOL_GROUPS` через `parseCategoryFilter` из core. По умолчанию
+  доступны все группы. Сверяй имена с метаданными: опечатка в имени группы не ограничивает доступ.
+  Проверь, что выключенная группа скрыта в `tools/list` и недоступна через `tools/call`.
 
-## 2. Конфигурация MCP сервера (КОНСИСТЕНТНОСТЬ!)
+## 6. Регистрация
 
-### 2.1 Константы (src/constants.ts)
-Все серверы ОБЯЗАНЫ использовать одинаковый формат констант:
+- [ ] Добавь классы в `TOOL_CLASSES` и `OPERATION_CLASSES` в [definitions](packages/servers/yandex-wiki/src/composition-root/definitions/).
+  В [контейнере](packages/servers/yandex-wiki/src/composition-root/container.ts) используй `bindOperationClasses`
+  с локальной фабрикой. Класс и символ должны давать один экземпляр операции в пределах контейнера.
+  Проверь отказ при совпадении публичных имён инструментов.
 
-```typescript
-// Формат MCP_TOOL_PREFIX: с trailing underscore!
-export const MCP_TOOL_PREFIX = 'prefix_' as const;  // ✅ правильно
-export const MCP_TOOL_PREFIX = 'prefix';             // ❌ неправильно
+## 7. Smoke и протокол
 
-// Примеры:
-export const MCP_TOOL_PREFIX = 'fr_yandex_tracker_' as const;
-export const MCP_TOOL_PREFIX = 'yw_' as const;
-```
+- [ ] `test:smoke` — [контракты](packages/servers/yandex-tracker/tests/smoke/): запуск,
+  DI, определения всех инструментов, схемы входа и выхода, выполнение с подставным HTTP и ошибки.
+- [ ] После сборки подключи [общую оснастку](packages/servers/scripts/mcp-wire-harness/):
+  [test:smoke:server](packages/servers/yandex-wiki/scripts/smoke-test-server.ts) запускает CJS
+  с фиктивными данными, проверяет ping в каталоге и идентичность повторных `tools/list`.
+  [test:raw-wire](packages/servers/yandex-wiki/scripts/raw-wire-test.ts) проверяет JSON-RPC
+  без SDK-клиента, согласование версий, ошибки и сбои транспорта.
 
-### 2.2 Ping tool (обязательно для каждого сервера)
-**Расположение:** `src/tools/ping.{metadata,schema,tool}.ts` (в корне tools/, НЕ в helpers/)
+## 8. Обязательные проверки
 
-**Metadata (консистентная структура):**
-```typescript
-export const PING_TOOL_METADATA: StaticToolMetadata = {
-  name: buildToolName('ping', MCP_TOOL_PREFIX),
-  description: '[System/Health] Проверка подключения к {ServiceName} API',
-  category: ToolCategory.SYSTEM,     // ОБЯЗАТЕЛЬНО SYSTEM, не HELPERS!
-  subcategory: 'health',
-  priority: ToolPriority.CRITICAL,   // Ping всегда критический
-  tags: ['ping', 'health', 'status', 'system'],
-  isHelper: false,                   // Ping — системный, не helper!
-  requiresExplicitUserConsent: false,
-} as const;
-```
+### 8.1 Команды
 
----
+- [ ] Сверь скрипты с [workspace-checks.ts](scripts/workspace-checks.ts), [Turbo](turbo.json)
+  и [обоими режимами валидации](scripts/validate.sh). Проверь типы исходников, тестов и скриптов.
 
-## 3. MCP Tools
+### 8.2 Покрытие кода
 
-### 3.1 Структура tool (3 файла на каждый)
-- [ ] `{tool-name}.schema.ts` — Zod schema (единственный источник истины)
-- [ ] `{tool-name}.metadata.ts` — статические метаданные для поиска
-- [ ] `{tool-name}.tool.ts` — класс tool (extends BaseTool)
-- [ ] `index.ts` — реэкспорты
-
-### 3.2 Schema файл (обязательно)
-```typescript
-export const GetResourceParamsSchema = z.object({
-  resourceId: z.string().min(1).describe('ID ресурса'),
-  fields: FieldsSchema,  // ОБЯЗАТЕЛЬНО для read операций!
-});
-```
-
-### 3.3 Metadata файл (обязательно)
-```typescript
-export const GET_RESOURCE_TOOL_METADATA: StaticToolMetadata = {
-  name: buildToolName('get_resource', MCP_TOOL_PREFIX),
-  description: '[Category/Read] Описание инструмента',
-  category: ToolCategory.RESOURCES,  // ОБЯЗАТЕЛЬНО!
-  subcategory: 'read',               // Рекомендуется
-  priority: ToolPriority.NORMAL,
-  tags: ['resource', 'read', 'get'],
-  isHelper: false,
-  requiresExplicitUserConsent: false,  // true для write/delete
-} as const;
-```
-
-### 3.4 Tool класс (обязательно)
-```typescript
-export class GetResourceTool extends BaseTool<Facade> {
-  static override readonly METADATA = GET_RESOURCE_TOOL_METADATA;
-
-  protected override getParamsSchema() {
-    return GetResourceParamsSchema;  // Автогенерация MCP definition!
-  }
-
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetResourceParamsSchema);
-    if (!validation.success) return validation.error;
-    // ... логика
-  }
-}
-```
-
----
-
-## 4. Фильтрация полей (КРИТИЧНО!)
-
-### 4.1 FieldsSchema в каждом read tool
-```typescript
-// В schema файле
-fields: FieldsSchema,  // ОБЯЗАТЕЛЬНЫЙ параметр
-```
-
-### 4.2 Фильтрация перед возвратом
-```typescript
-// В tool.execute()
-const filtered = ResponseFieldFilter.filter(data, fields);
-return this.formatSuccess({
-  resource: filtered,
-  fieldsReturned: fields,  // ВСЕГДА возвращаем какие поля вернули
-});
-```
-
-### 4.3 Зачем это нужно
-- Экономия контекста MCP на **80-90%**
-- API может возвращать 50-100 полей, ИИ агенту нужны 3-10
-
----
-
-## 5. Группировка инструментов
-
-### 5.1 Обязательные категории
-- [ ] Каждый tool ОБЯЗАН иметь `category` в METADATA
-- [ ] Используй `ToolCategory` enum из `@fractalizer/mcp-core`
-
-### 5.2 Поддержка DISABLED_TOOL_GROUPS
-В `config-loader.ts`:
-```typescript
-function parseDisabledToolGroups(value: string | undefined): ParsedCategoryFilter | undefined
-```
-
-### 5.3 ENV переменная для фильтрации
-`DISABLED_TOOL_GROUPS` — единственный рубильник состава инструментов, по умолчанию пустой
-(ничего не отключено). Отключённая группа не отдаётся в `tools/list` и не вызывается через
-`tools/call` — та же policy. Неизвестное имя группы — предупреждение в stderr с перечнем
-допустимых значений, не молчание и не падение.
-```bash
-DISABLED_TOOL_GROUPS="helpers:gtd,tasks:date"
-```
-
----
-
-## 6. DI и регистрация
-
-### 6.1 composition-root/ структура
-- [ ] `container.ts` — конфигурация контейнера
-- [ ] `types.ts` — DI токены (автогенерация из definitions)
-- [ ] `validation.ts` — проверка уникальности имён
-- [ ] `definitions/tool-definitions.ts` — массив Tool классов
-- [ ] `definitions/operation-definitions.ts` — массив Operation классов
-
-### 6.2 Регистрация tool (1 строка!)
-```typescript
-// definitions/tool-definitions.ts
-export const TOOL_CLASSES = [
-  PingTool,
-  GetResourceTool,  // Добавил одну строку — tool зарегистрирован!
-  // ...
-] as const;
-```
-
-### 6.3 Автогенерация DI символов
-```typescript
-// types.ts (автоматически!)
-export const TOOL_SYMBOLS = TOOL_CLASSES.reduce((acc, ToolClass) => {
-  acc[ToolClass.name] = Symbol.for(`tool:${ToolClass.name}`);
-  return acc;
-}, {});
-```
-
----
-
-## 7. Smoke тесты (КРИТИЧНО!)
-
-### 7.1 Обязательный набор (ВСЕ 4 теста!)
-- [ ] `mcp-server-lifecycle.smoke.test.ts` — сервер создаётся без ошибок
-- [ ] `di-container.smoke.test.ts` — DI контейнер инициализируется
-- [ ] `definition-generation.smoke.test.ts` — все tools генерируют валидный definition
-- [ ] `e2e-tool-execution.smoke.test.ts` — tool выполняется end-to-end с mock
-
-### 7.2 Обязательный скрипт
-- [ ] `scripts/smoke-test-server.ts` — запуск реального процесса + JSON-RPC
-
-### 7.3 Что проверять в smoke тестах
-
-**MCP Lifecycle:**
-- [ ] Создание Server instance без ошибок
-- [ ] Инициализация DI контейнера
-- [ ] Получение ToolRegistry
-- [ ] `tools/list` отдаёт полный набор, прошедший access policy; два подряд вызова — побайтово одинаковый список
-
-**DI Container:**
-- [ ] Logger резолвится
-- [ ] HttpClient резолвится
-- [ ] Facade резолвится
-- [ ] ToolRegistry резолвится
-- [ ] Singleton instances (одинаковые при повторном резолвинге)
-
-**Definition Generation:**
-- [ ] Все tools генерируют definition
-- [ ] properties имеют type
-- [ ] required поля существуют в properties
-- [ ] Tool names соответствуют `^[a-z0-9_-]+$`
-
-**E2E Tool Execution:**
-- [ ] ping tool зарегистрирован и выполняется
-- [ ] Mock HttpClient работает
-- [ ] Tool metadata корректно возвращается
-- [ ] Обработка ошибок HTTP клиента
-
-**Server Startup (script):**
-- [ ] Запуск процесса с fake credentials
-- [ ] JSON-RPC запрос `tools/list`
-- [ ] Минимум N инструментов (≥10)
-- [ ] Критический tool присутствует (ping)
-- [ ] Graceful shutdown
-
-### 7.4 Интеграция smoke тестов в validate
-```json
-{
-  "scripts": {
-    "validate": "npm run lint && npm run typecheck && npm run test && npm run test:smoke && npm run test:smoke:server"
-  }
-}
-```
-
----
-
-## 8. Служебные скрипты (ОБЯЗАТЕЛЬНО!)
-
-### 8.1 Минимальный набор скриптов
-- [ ] `scripts/smoke-test-server.ts` — JSON-RPC smoke тест
-- [ ] `scripts/validate-tool-registration.ts` — проверка регистрации tools
-
-### 8.2 Тестовые хелперы
-- [ ] `tests/helpers/mock-factories.ts` — фабрики моков
-- [ ] `tests/helpers/schema-definition-matcher.ts` — валидация схем
+- [ ] Подключи [общий Vitest](vitest.shared.ts) и `test:coverage` (`vitest run --coverage`).
+  Сохрани V8, пороги и охват `src/**/*.ts` без дополнительных исключений.
 
 ### 8.3 validate-tool-registration.ts
-Проверяет что все tools:
-- Добавлены в `TOOL_CLASSES`
-- Имеют корректный `METADATA`
-- Имеют метод `getParamsSchema()`
 
-**Барьеры фреймворка подключаются вручную в каждом сервере** — забыть их нечем
-поймать, потому что скрипт свой у каждого сервера:
-- [ ] `validateRedactionAllowlist(TOOL_CLASSES)` из `@fractalizer/mcp-core`
-      вызван в `main()`, его ошибки роняют скрипт. Барьер сверяет, что каждый ключ
-      `METADATA.redactionAllowlist` называет параметр, реально существующий в схеме.
-      Границы обещания (тип параметра не проверяется) — JSDoc
-      `packages/framework/core/src/tools/base/redaction-allowlist-validator.ts`
-- [ ] Осмысленность самих допусков — отдельный смоук по образцу
-      `packages/servers/yandex-tracker/tests/smoke/tool-redaction-allowlist.smoke.test.ts`
-      (барьер регистрации её не проверяет)
-- [ ] Порядок вывода: заголовок `🔍 Проверка регистрации...` печатается ПЕРВЫМ,
-      до ошибок любой проверки
+- [ ] В [validate:tools](packages/servers/yandex-wiki/scripts/validate-tool-registration.ts)
+  сначала выведи заголовок проверки регистрации. Сверь классы, метаданные и `getParamsSchema()`.
+  Вызови `validateRedactionAllowlist(TOOL_CLASSES)` и заверши скрипт с ошибкой при расхождении.
+  Проверка видит только имена параметров. Безопасность разрешённых значений проверь
+  [отдельным тестом](packages/servers/yandex-tracker/tests/smoke/tool-redaction-allowlist.smoke.test.ts).
 
-### 8.4 coverage:check (матрица наблюдаемого покрытия)
-Для нового сервера заведи матрицу с первого инструмента. Условия проверки
-и исключение для существующего Wiki — в `scripts/workspace-checks.ts`.
-- [ ] `coverage:matrix` / `coverage:check` в `package.json` (образец —
-      `packages/servers/yandex-tracker/scripts/build-coverage-matrix.ts`);
-      `coverage:check` уже перечислен в `scripts/validate.sh` и выполнится
-      автоматически, как только скрипт появится
-- [ ] `tests/COVERAGE_MATRIX.md` закоммичен; `--check` сравнивает с ним и НЕ
-      переписывает файл
-- [ ] Храповик дыр (`tests/coverage-exceptions/`) заведён и может только сокращаться
-- [ ] `inputs` задач `coverage:*` в `turbo.json` перечисляют всё, чем клетка
-      доказывается (тесты, реестры, отчёты живых прогонов) — иначе кэш-хит даст
-      зелёный гейт при исчезнувшем доказательстве
+### 8.4 Матрица инструментов
 
----
+- [ ] С первого инструмента добавь [генератор](packages/servers/yandex-tracker/scripts/build-coverage-matrix.ts),
+  `coverage:matrix` для обновления и `coverage:check` (`tsx scripts/build-coverage-matrix.ts --check`).
+  Закоммить `tests/COVERAGE_MATRIX.md`. Исключение Wiki действует до появления матрицы, генератора или `coverage:check`.
+- [ ] Сверяй строки с реестром. Поддержи [проверку отказа](scripts/check-matrix-rejection.ts)
+  на копии без строки: код 1, `coverage:check: <путь>` в stderr, файл не изменён.
+  Список пробелов в `tests/coverage-exceptions/` только сокращай. В `inputs` Turbo включи
+  все доказательства покрытия, включая реестры, тесты и отчёты живых прогонов.
 
-## 9. Архитектура Facade → Services → Operations
+## 9. API
 
-### 9.1 Рекомендуемая архитектура (как в yandex-tracker)
-```
-Facade (entry point)
-   ↓
-Services (доменная логика, batch операции)
-   ↓
-Operations (HTTP вызовы API)
-```
+- [ ] Сохрани публичный фасад. HTTP-вызов помести в операцию, координацию и batch — в сервис,
+  если они нужны. Простое делегирование смотри в [фасаде Tracker](packages/servers/yandex-tracker/src/tracker_api/facade/yandex-tracker.facade.ts).
 
-### 9.2 Facade Services (рекомендуется)
-```typescript
-// facade/services/issue.service.ts
-@injectable()
-export class IssueService {
-  constructor(
-    @inject(GetIssueOperation) private getIssue: GetIssueOperation,
-    @inject(CreateIssueOperation) private createIssue: CreateIssueOperation,
-  ) {}
+## 10. CLI
 
-  async getBatch(issueIds: string[]): Promise<BatchResult[]> {
-    return Promise.all(issueIds.map(id => this.getIssue.execute(id)));
-  }
-}
-```
+- [ ] Подключи `registerStandardCommands` из `@fractalizer/mcp-cli` по [примеру Wiki](packages/servers/yandex-wiki/src/cli/bin/mcp-connect.ts).
+  Реестр клиентов и поиск бандла общие. Передай расположение вызывающего сервера,
+  локальные промпты, сериализацию без токена, конфигурацию запуска и проверки `doctor`.
+  Проверь `--help`, `list`, `validate`, `doctor` и коды выхода в изолированном HOME.
 
-### 9.3 Facade делегирует сервисам
-```typescript
-// facade/my-api.facade.ts
-@injectable()
-export class MyApiFacade {
-  constructor(
-    @inject(IssueService) private issueService: IssueService,
-    @inject(CommentService) private commentService: CommentService,
-  ) {}
+## 11. Приёмка
 
-  get issues() { return this.issueService; }
-  get comments() { return this.commentService; }
-}
-```
+- [ ] Проверь [семь свойств инструмента](packages/servers/TESTING_STRATEGY.md).
+  Через `tools:batch` прогони нормальный, граничный и ошибочный ввод. Для живой записи
+  ограничь область песочницей, подтверди эффект независимым чтением и убери только данные прогона.
+- [ ] Из корня выполни `npm run validate:quiet`. Для отдельной проверки поставки после сборки —
+  `node --import tsx scripts/prepare-release.ts` без публикации.
 
----
+## 12. Выпуск
 
-## 10. CLI (mcp-connect)
-
-### 10.1 Структура CLI
-- [ ] `src/cli/bin/mcp-connect.ts` — entry point
-- [ ] `src/cli/types.ts` — тип конфигурации сервера
-- [ ] `src/cli/prompts.ts` — настройка промптов
-
-### 10.2 Поддерживаемые клиенты
-- Claude Desktop (JSON config)
-- Claude Code (CLI команды)
-- Codex (TOML config)
-- Gemini (JSON config)
-- Qwen (JSON config)
-
-### 10.3 Безопасность секретов
-```typescript
-const configManager = new ConfigManager({
-  projectName: 'my-mcp-server',
-  safeFields: ['orgId', 'logLevel'],  // token НЕ указан — не сохраняется!
-});
-```
-
----
-
-## 11. Тестирование
-
-### 11.1 Структура тестов
-```
-tests/
-├── smoke/              # Smoke тесты (ОБЯЗАТЕЛЬНО 5 файлов!)
-├── tools/              # Unit тесты tools
-├── integration/        # Integration тесты с mock API
-├── composition-root/   # DI тесты
-├── helpers/            # Test utilities и fixtures
-├── workflows/          # E2E workflow тесты (рекомендуется)
-└── mcp/                # MCP-специфичные тесты
-```
-
-### 11.2 Целевое покрытие
-Пороги настроены в `vitest.config.ts`:
-- Lines: 80%
-- Functions: 80%
-- Branches: 75%
-- Statements: 80%
-
-**⚠️ ВАЖНО:** Достижение этих порогов обязательно для релиза!
-
-### 11.3 Обязательные тестовые хелперы
-```typescript
-// tests/helpers/schema-definition-matcher.ts
-export function validateGeneratedDefinition(inputSchema: object): void {
-  // Проверяет структуру JSON Schema
-}
-
-// tests/helpers/mock-factories.ts
-export function createMockFacade(): MockedFacade { ... }
-export function createMockLogger(): MockedLogger { ... }
-```
-
----
-
-## 12. Валидация перед релизом
-
-### 12.1 Команда validate
-```bash
-npm run validate  # lint + typecheck + test + test:smoke + cpd + depcruise + validate:docs
-```
-
-### 12.2 Чеклист перед коммитом
-- [ ] `npm run build` — успешная сборка
-- [ ] `npm run validate` — все проверки пройдены
-- [ ] `npm run test:smoke` — все 4 smoke теста проходят
-- [ ] `npm run test:smoke:server` — JSON-RPC тест проходит
-- [ ] `npm run test:coverage` — покрытие достигает порогов
-- [ ] `npm run validate:tools` — регистрация и `redactionAllowlist` сходятся со схемами
-- [ ] `npm run coverage:check` (где заведён) — матрица актуальна, новых дыр нет
-- [ ] Новые tools добавлены в `tool-definitions.ts`
-- [ ] Новые tools имеют `category` в METADATA
-- [ ] Read tools используют `FieldsSchema`
-- [ ] Read tools фильтруют через `ResponseFieldFilter`
-
----
-
-## 13. Типичные ошибки
-
-### 13.1 MCP сервер не запускается
-- [ ] Проверь вызов `main()` в `index.ts`
-- [ ] Проверь `test:smoke:server` в `validate` скрипте
-- [ ] Добавь `smoke-test-server.ts` скрипт
-- [ ] Проверь что DI контейнер резолвит все зависимости
-
-### 13.2 Контекст ИИ переполняется
-- [ ] Добавь `FieldsSchema` в read tools
-- [ ] Используй `ResponseFieldFilter.filter()`
-- [ ] Возвращай `fieldsReturned` в ответе
-
-### 13.3 Инструменты нельзя отключить
-- [ ] Добавь `category` в каждый tool METADATA
-- [ ] Реализуй парсинг `DISABLED_TOOL_GROUPS` в config-loader
-- [ ] Используй `getDefinitionsByMode()` с фильтрами
-
-### 13.4 Tool не появляется в списке
-- [ ] Добавь класс в `tool-definitions.ts`
-- [ ] Проверь что class имеет static `METADATA`
-- [ ] Проверь что `getParamsSchema()` возвращает schema
-- [ ] Запусти `npm run validate:tools` для диагностики
-
-### 13.5 Покрытие не достигает порогов
-- [ ] Добавь unit тесты для всех tools
-- [ ] Добавь unit тесты для всех operations
-- [ ] Добавь integration тесты с mock API
-- [ ] Проверь покрытие facade/services
-
----
-
-## 14. Reference файлы
-
-**Yandex Tracker (эталон):**
-- [composition-root/container.ts](packages/servers/yandex-tracker/src/composition-root/container.ts)
-- [tools/api/issues/get/](packages/servers/yandex-tracker/src/tools/api/issues/get/) — пример tool
-- [tests/smoke/](packages/servers/yandex-tracker/tests/smoke/) — все 5 smoke тестов
-- [tests/helpers/](packages/servers/yandex-tracker/tests/helpers/) — mock factories и fixtures
-- [scripts/](packages/servers/yandex-tracker/scripts/) — все служебные скрипты
-
-**Framework:**
-- [core/src/tools/base/base-tool.ts](packages/framework/core/src/tools/base/base-tool.ts)
-- [core/src/definition/schema-to-definition.ts](packages/framework/core/src/definition/schema-to-definition.ts)
-- [core/src/utils/response-field-filter.ts](packages/framework/core/src/utils/response-field-filter.ts)
+- [ ] Для каждого публичного сервера добавь [wrapper](packages/wrappers/mcp-server-yandex-wiki/)
+  `packages/wrappers/mcp-server-<имя>` с зависимостью на scoped-пакет и одноимённым `bin`,
+  запускающим его CJS. Подключи `build:mcpb`, [manifest.template.json](packages/servers/yandex-wiki/manifest.template.json)
+  и `.mcpbignore`. Имя расширения уникально, `server.entry_point` совпадает с `bin` сервера.
+- [ ] Зарегистрируй оба пакета в [Release Please](release-please-config.json) и
+  [манифесте](.release-please-manifest.json), добавь компоненты в `linked-versions`.
+  Отдельные GitHub Releases отключи через `skip-github-release`. [Проверка состава](scripts/release-packages.ts)
+  исключает только явно приватные пакеты. [Подготовка](scripts/prepare-release.ts) проверяет
+  `npm pack` у внешнего потребителя и запуск распакованного MCPB без `node_modules`.
+- [ ] Единственный издатель — [GitHub Actions](.github/workflows/release.yml). Для обоих пакетов
+  настрой на npm Trusted Publisher: репозиторий `FractalizeR/mcp_servers`, workflow `release.yml`,
+  environment `npm-publish` (OIDC). Сохрани имя workflow.
+- [ ] После слияния релизного PR в `main` проверь корневой тег `v<версия>` и SHA Release Please.
+  Workflow валидирует тег, публикует проверенные npm-архивы в порядке зависимостей,
+  затем прикрепляет MCPB к GitHub Release. При сбое повтори только упавшие jobs исходного запуска.

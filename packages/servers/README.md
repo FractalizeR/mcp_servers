@@ -1,257 +1,44 @@
-# MCP Servers
-
-Коллекция MCP серверов, построенных на @mcp-framework.
-
-**Тестирование:** что должно быть проверено, чтобы утверждать «инструмент работает», —
-[TESTING_STRATEGY.md](./TESTING_STRATEGY.md) (канон для всех серверов).
-
----
-
-## 📁 Структура
-
-```
-packages/servers/
-├── tsup.config.base.ts    # Общий build конфиг для всех серверов
-├── tsconfig.base.json     # Общие TypeScript настройки
-└── yandex-tracker/        # Yandex.Tracker MCP Server
-    ├── src/
-    ├── tsup.config.ts     # Использует defineServerConfig()
-    ├── package.json
-    └── dist/
-        └── yandex-tracker.bundle.js  # Именованный бандл
-```
-
-**Будущие серверы:** `github/`, `jira/`, `gitlab/`, etc.
-
----
-
-## 🚀 Создание нового сервера
-
-### 1. Создать структуру директорий
-
-```bash
-mkdir -p packages/servers/{server-name}/src
-cd packages/servers/{server-name}
-```
-
-### 2. Создать package.json
-
-```json
-{
-  "name": "@mcp-server/{server-name}",
-  "version": "0.1.0",
-  "description": "MCP Server for {Service Name}",
-  "type": "module",
-  "main": "./dist/{server-name}.bundle.js",
-  "bin": {
-    "mcp-server-{server-name}": "./dist/{server-name}.bundle.js"
-  },
-  "scripts": {
-    "build": "tsc -b && tsup",
-    "build:bundle": "tsup",
-    "clean": "rimraf dist",
-    "dev": "npm run build && node dist/{server-name}.bundle.js",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@fractalizer/mcp-core": "*",
-    "@fractalizer/mcp-infrastructure": "*",
-    "@modelcontextprotocol/sdk": "^1.22.0"
-  },
-  "devDependencies": {
-    "tsup": "^8.3.5",
-    "typescript": "^5.9.3",
-    "vitest": "^4.0.8"
-  }
-}
-```
-
-### 3. Создать tsup.config.ts
-
-```typescript
-import { defineServerConfig } from '../tsup.config.base.js';
-
-export default defineServerConfig('{server-name}', {
-  // Специфичные настройки для этого сервера (опционально)
-});
-```
-
-**Для сервера с CLI инструментами:**
-
-```typescript
-import { defineConfig } from 'tsup';
-import { defineServerConfig } from '../tsup.config.base.js';
-
-export default defineConfig([
-  // Основной MCP сервер
-  defineServerConfig('{server-name}'),
-
-  // CLI инструмент (если нужен)
-  {
-    entry: ['src/cli/index.ts'],
-    outDir: 'dist/cli',
-    format: ['esm'],
-    platform: 'node',
-    bundle: true,
-    esbuildOptions: (options) => {
-      options.banner = { js: '#!/usr/bin/env node' };
-    },
-    external: [/* зависимости CLI */],
-  },
-]);
-```
-
-### 4. Создать tsconfig.json
-
-```json
-{
-  "extends": "../tsconfig.base.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src"
-  },
-  "include": ["src/**/*"],
-  "references": [
-    { "path": "../framework/infrastructure" },
-    { "path": "../framework/core" }
-  ]
-}
-```
-
-### 5. Создать src/index.ts (точку входа)
-
-```typescript
-#!/usr/bin/env node
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { Container } from 'inversify';
-
-// Ваша логика инициализации сервера...
-
-async function main() {
-  const container = new Container();
-  // Setup DI, tools, operations...
-
-  const server = new Server(
-    { name: '{server-name}', version: '0.1.0' },
-    { capabilities: { tools: {} } }
-  );
-
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-}
-
-main().catch(console.error);
-```
-
-### 6. Добавить в workspace
-
-Убедитесь что корневой `package.json` содержит:
-
-```json
-{
-  "workspaces": ["packages/servers/*"]
-}
-```
-
-### 7. Установить зависимости и собрать
-
-```bash
-npm install
-npm run build --workspace=@mcp-server/{server-name}
-```
-
----
-
-## 🔧 Build конфигурация
-
-### Именованные бандлы
-
-Все серверы используют `tsup.config.base.ts` для создания именованных бандлов:
-
-- **Выходной файл:** `dist/{server-name}.bundle.js`
-- **Формат:** ESM
-- **Платформа:** Node.js 26+
-- **Shebang:** автоматически добавляется (`#!/usr/bin/env node`)
-
-### External зависимости
-
-По умолчанию:
-
-- ✅ **External:** `@modelcontextprotocol/sdk` (peer dependency)
-- ❌ **Bundled:** все `@mcp-framework/*` пакеты (для самодостаточности)
-
-Можно переопределить в `additionalOptions`:
-
-```typescript
-defineServerConfig('my-server', {
-  external: [
-    '@modelcontextprotocol/sdk',
-    'axios', // добавить в external
-  ],
-});
-```
-
----
-
-## 📚 Документация
-
-### Для каждого сервера создайте:
-
-- `README.md` — описание, установка, использование
-- `CLAUDE.md` — правила для ИИ агентов (опционально)
-- `CHANGELOG.md` — история изменений
-
-### Пример структуры README:
-
-```markdown
-# {Server Name} MCP Server
-
-Описание сервера, его назначение.
-
-## Установка
-
-npm install -g @fractalizer/mcp-server-{server-name}
-
-## Использование
-
-mcp-server-{server-name}
-
-## Доступные инструменты (tools)
-
-- tool_name_1 — описание
-- tool_name_2 — описание
-```
-
----
-
-## ✅ Чек-лист создания нового сервера
-
-- [ ] Создать директорию `packages/servers/{server-name}/`
-- [ ] Создать `package.json` с правильным scope (`@mcp-server/`)
-- [ ] Создать `tsup.config.ts` используя `defineServerConfig()`
-- [ ] Создать `tsconfig.json` с ссылками на framework пакеты
-- [ ] Создать `src/index.ts` (точку входа)
-- [ ] Добавить зависимости на `@mcp-framework/*`
-- [ ] Установить зависимости: `npm install`
-- [ ] Собрать: `npm run build --workspace=@mcp-server/{server-name}`
-- [ ] Проверить создание бандла: `ls -lh dist/{server-name}.bundle.js`
-- [ ] Протестировать: `./dist/{server-name}.bundle.js --version`
-- [ ] Создать README.md с документацией
-- [ ] Добавить тесты (vitest)
-- [ ] Настроить CI/CD (опционально)
-
----
-
-## 🔗 Ссылки
-
-- **MCP Protocol:** https://github.com/anthropics/mcp
-- **Framework Core:** [../framework/core/README.md](../framework/core/README.md)
-- **Framework Infrastructure:** [../framework/infrastructure/README.md](../framework/infrastructure/README.md)
-- **Пример (Yandex Tracker):** [./yandex-tracker/README.md](./yandex-tracker/README.md)
-
----
-
-**Автор:** MCP Framework Team
-**Лицензия:** PolyForm Shield 1.0.0
+# MCP-серверы
+
+[Яндекс Трекер](./yandex-tracker/README.md) и [Яндекс Вики](./yandex-wiki/README.md)
+используют Node.js 26+, MCP SDK v2 (`@modelcontextprotocol/server`) и пакеты `@fractalizer/mcp-*`.
+Перед добавлением сервера открой [чек-лист](../../MCP_SERVER_CHECKLIST.md),
+перед изменением инструмента — [стратегию тестирования](./TESTING_STRATEGY.md).
+
+## Сборка и запуск
+
+Из корня после `npm ci`: `npm run build` собирает зависимости и серверы через Turbo.
+Для одного сервера с зависимостями: `npm run build -- --filter=@fractalizer/mcp-server-yandex-wiki`.
+
+В пакете `build` очищает `dist`, запускает `tsc -b`, затем `build:bundle`.
+[Общий конфиг tsup](./tsup.config.base.ts) сохраняет вывод TypeScript и создаёт
+`dist/package.json` для разрешения внутренних `#`-импортов.
+
+| Точка входа на примере Wiki | Результат |
+|---|---|
+| [src/index.ts](./yandex-wiki/src/index.ts) | ESM-библиотека `dist/index.js` и типы `dist/index.d.ts`; импорт не запускает stdio |
+| [src/server.ts](./yandex-wiki/src/server.ts) | `runStdioServer` из core; автономный `dist/yandex-wiki.bundle.cjs` включает SDK и framework |
+| [src/cli/bin/mcp-connect.ts](./yandex-wiki/src/cli/bin/mcp-connect.ts) | ESM `dist/cli/bin/mcp-connect.js`; `@fractalizer/mcp-cli` и `commander` нужны при запуске |
+
+## Команды из каталога сервера
+
+- `npm run dev` — собрать и запустить stdio с настройками из окружения.
+- `npm run mcp:list`, `npm run mcp:status`, `npm run mcp:connect`, `npm run mcp:disconnect`
+  — управление подключениями. После сборки: `node dist/cli/bin/mcp-connect.js validate`
+  или `node dist/cli/bin/mcp-connect.js doctor`. Установленные CLI: `mcp-tracker-connect` и `mcp-wiki-connect`.
+- `npm run tools:list`, `npm run tools:call -- <имя> '<JSON>'`, `npm run tools:batch -- calls.jsonl`
+  — [mcp-dev](../framework/dev-client/README.md). Проверь адрес API и учётную запись:
+  вызовы могут затронуть реальные данные. Запись по умолчанию заблокирована.
+- `npm run validate:tools` — регистрация; `npm run test:smoke` — контракты;
+  после сборки `npm run test:smoke:server` и `npm run test:raw-wire` — отдельный процесс и JSON-RPC.
+- `npm run build:mcpb` — собрать расширение из шаблона манифеста.
+
+## Проверка и выпуск
+
+Из корня `npm run validate:quiet` проверяет [обязательные команды](../../scripts/workspace-checks.ts),
+покрытие V8, матрицу инструментов (для каждого нового сервера с первого инструмента),
+установку npm-архивов вне workspace и автономный запуск MCPB. Публикации при этом нет.
+
+Единственный издатель — [GitHub Actions](../../.github/workflows/release.yml).
+Регистрация сервера, wrapper и MCPB в Release Please и настройка npm Trusted Publisher —
+в [чек-листе выпуска](../../MCP_SERVER_CHECKLIST.md#12-выпуск).
