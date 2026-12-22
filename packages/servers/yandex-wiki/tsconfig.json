@@ -5,7 +5,6 @@
     "rootDir": "./src",
     "composite": true,
     "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
-    "baseUrl": ".",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true
   },

@@ -1,6 +1,5 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import path from 'node:path';
-import tsconfigPaths from 'vite-tsconfig-paths';
 import { sharedConfig } from '../../../vitest.shared';
 
 /**
@@ -15,7 +14,6 @@ import { sharedConfig } from '../../../vitest.shared';
 export default mergeConfig(
   sharedConfig,
   defineConfig({
-    plugins: [tsconfigPaths()],
     test: {
       name: 'dev-client:integration',
       // `mergeConfig` конкатенирует массивы (не заменяет) — переопределение
