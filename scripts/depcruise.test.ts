@@ -34,6 +34,58 @@ test('dependency-cruiser различает workspace, локальные фай
     join(cwd, 'packages/servers/third/src/index.ts'),
     `import 'dev-client'; export * from 'first'; import '../../first/src/local.js'; import './local.js';`
   );
+  const { edges, violations } = checkGraph(cwd);
+  strictEqual(edges.length, 6);
+  deepStrictEqual(violations, [
+    'independent-servers',
+    'independent-servers',
+    'no-reverse-dependencies',
+    'no-runtime-dev-client',
+  ]);
+});
+
+test('границы API действуют и для нового сервера без регистрации его имени', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'server-layers-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  writeFileSync(join(cwd, 'tsconfig.json'), '{}');
+  const layers = ['tracker_api', 'wiki_api', 'local_api', 'api'];
+  for (const layer of layers) {
+    const root = join(cwd, 'packages/servers', layer, 'src');
+    const file = (path: string, ...imports: string[]): void => {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), imports.map((target) => `import '${target}.js';`).join('\n'));
+    };
+    file(`${layer}/api_operations/op.ts`);
+    file(`${layer}/facade/index.ts`, '../api_operations/op');
+    file(`${layer}/dto/data.ts`);
+    file(`${layer}/entities/model.ts`);
+    file('composition-root/container.ts', `../${layer}/api_operations/op`);
+    file(
+      'tools/valid.ts',
+      `../${layer}/facade/index`,
+      `../${layer}/dto/data`,
+      `../${layer}/entities/model`
+    );
+    file(`${layer}/invalid.ts`, '../tools/valid');
+    file('tools/invalid.ts', `../${layer}/api_operations/op`);
+    file('common/invalid.ts', `../${layer}/api_operations/op`);
+  }
+  const { edges, violations } = checkGraph(cwd);
+  strictEqual(edges.length, 8 * layers.length);
+  deepStrictEqual(
+    violations,
+    layers
+      .flatMap(() => [
+        'server-api-no-mcp',
+        'server-tools-use-facade-only',
+        'server-operations-isolation',
+        'server-operations-isolation',
+      ])
+      .sort()
+  );
+});
+
+function checkGraph(cwd: string): { edges: { couldNotResolve: boolean }[]; violations: string[] } {
   const manifest = findPackageJSON('dependency-cruiser', import.meta.url);
   ok(manifest);
   const { bin } = JSON.parse(readFileSync(manifest, 'utf8')) as { bin: { depcruise: string } };
@@ -55,15 +107,9 @@ test('dependency-cruiser различает workspace, локальные фай
     summary: { violations: { rule: { name: string } }[] };
   };
   const edges = graph.modules.flatMap((m) => m.dependencies);
-  strictEqual(edges.length, 6);
   strictEqual(
     edges.some((edge) => edge.couldNotResolve),
     false
   );
-  deepStrictEqual(graph.summary.violations.map((v) => v.rule.name).sort(), [
-    'independent-servers',
-    'independent-servers',
-    'no-reverse-dependencies',
-    'no-runtime-dev-client',
-  ]);
-});
+  return { edges, violations: graph.summary.violations.map((v) => v.rule.name).sort() };
+}

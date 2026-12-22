@@ -478,12 +478,13 @@ prompt-кэша модели).
    - Импорты между пакетами только через npm package names
    - Нет относительных путов между пакетами
 
-3. **MCP Isolation (yandex-tracker)**
-   - Tools используют только Facade, не Operations напрямую
-   - Разрешены импорты entities/dto для типов
+3. **MCP Isolation**
+   - Для API нового сервера используй `src/api/` или `src/<name>_api/`. Правила применяются автоматически.
+   - API не импортирует `tools/` или `mcp/`. Инструменты обращаются к API через `facade/`, `entities/` и `dto/`.
+   - `api_operations/` доступен фасаду, другим операциям и точкам регистрации в composition root.
 
 4. **No Circular Dependencies**
-   - Запрещены циклические зависимости
+   - Общее правило `no-circular` выдаёт предупреждение. Зависимости `core` и `infrastructure` от CLI блокируют проверку.
 
 **Validation:**
 ```bash
