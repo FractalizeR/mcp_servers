@@ -60,15 +60,17 @@
       "cache": false
     },
     "lint": {
+      "dependsOn": ["^build"],
       "cache": true,
-      "inputs": ["src/**/*.ts", "scripts/**/*.ts", "eslint.config.js", "package.json"]
+      "inputs": ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "tsconfig*.json", "eslint.config.js", "package.json"]
     },
     "lint:fix": {
       "cache": false
     },
     "lint:quiet": {
+      "dependsOn": ["^build"],
       "cache": true,
-      "inputs": ["src/**/*.ts", "scripts/**/*.ts", "eslint.config.js", "package.json"]
+      "inputs": ["src/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "tsconfig*.json", "eslint.config.js", "package.json"]
     },
     "typecheck": {
       "dependsOn": ["^build"],

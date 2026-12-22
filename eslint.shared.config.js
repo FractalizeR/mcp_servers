@@ -121,6 +121,8 @@ function makeSrcConfig({ complexity, maxDepth, maxLines, maxLinesPerFunction, ma
     languageOptions: {
       parser: tsParser,
       parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
         ecmaVersion: 2022,
         sourceType: 'module',
       },
@@ -145,6 +147,9 @@ function makeSrcConfig({ complexity, maxDepth, maxLines, maxLinesPerFunction, ma
       ...COMMON_SONARJS_RULES,
 
       // TypeScript
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
       '@typescript-eslint/explicit-function-return-type': explicitReturnType,
       '@typescript-eslint/explicit-module-boundary-types': explicitModuleBoundary,
       '@typescript-eslint/no-explicit-any': 'error',

@@ -484,7 +484,7 @@ prompt-кэша модели).
    - `api_operations/` доступен фасаду, другим операциям и точкам регистрации в composition root.
 
 4. **No Circular Dependencies**
-   - Общее правило `no-circular` выдаёт предупреждение. Зависимости `core` и `infrastructure` от CLI блокируют проверку.
+   - Циклы (включая типы и инструменты) и неразрешённые импорты блокируют проверку. Для Node учитываются `exports` и условия `node`, `import`, `default`.
 
 **Validation:**
 ```bash
@@ -506,7 +506,9 @@ npm run depcruise:graph     # Generate dependency graph
 
 **Framework:** Vitest (ESM + TypeScript)
 
-**Coverage:** ≥80% for all packages
+**Coverage:** V8 учитывает `src/**/*.ts`, включая незагруженные модули, с исключениями из `vitest.shared.ts`. Минимум 80% по строкам, функциям и инструкциям, 75% по ветвям.
+
+ESLint проверяет исходники и тесты с отдельными бюджетами предупреждений. Для `src` ошибки Promise и неполные `switch` проверяются с типами. CPD ограничивает повторы 5% в каждом пакете и во всём дереве исходников.
 
 **Patterns:**
 - AAA (Arrange, Act, Assert)

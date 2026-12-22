@@ -3,6 +3,17 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkWorkspace } from './workspace-checks.js';
 
+test('кеш обоих режимов lint учитывает тесты, типы и сборки зависимостей', () => {
+  const { tasks } = JSON.parse(readFileSync('turbo.json', 'utf8')) as {
+    tasks: Record<string, { inputs: string[]; dependsOn: string[] }>;
+  };
+  for (const mode of ['lint', 'lint:quiet']) {
+    assert.ok(tasks[mode]?.inputs.includes('tests/**/*.ts'));
+    assert.ok(tasks[mode]?.inputs.includes('tsconfig*.json'));
+    assert.ok(tasks[mode]?.dependsOn.includes('^build'));
+  }
+});
+
 test('кеш проверки документации пакетов учитывает общий валидатор', () => {
   const { tasks } = JSON.parse(readFileSync('turbo.json', 'utf8')) as {
     tasks: Record<string, { cache?: boolean; inputs?: string[] }>;
@@ -35,6 +46,7 @@ function fixture(): Parameters<typeof checkWorkspace> {
         test: {
           coverage: {
             provider: 'v8',
+            include: ['src/**/*.ts'],
             thresholds: { lines: 80, branches: 75, statements: 80, functions: 80 },
           },
         },
@@ -77,6 +89,24 @@ test('исключение ограничено Wiki без матрицы', () 
 
 test('успешная заглушка или ослабленная проверка покрытия запрещены', () => {
   const [pkg, pipeline] = fixture();
+  const coverage = pkg.config.test?.coverage;
+  assert.ok(coverage);
+  assert.throws(
+    () =>
+      checkWorkspace(
+        { ...pkg, config: { test: { coverage: { ...coverage, exclude: ['src/tools/**'] } } } },
+        pipeline
+      ),
+    /exclude/
+  );
+  assert.throws(
+    () =>
+      checkWorkspace(
+        { ...pkg, config: { test: { coverage: { ...coverage, include: [] } } } },
+        pipeline
+      ),
+    /include/
+  );
   for (const thresholds of [{}, { lines: 79 }]) {
     assert.throws(
       () =>
