@@ -33,7 +33,6 @@ import {
   WorklogService,
   SprintService,
   BoardService,
-  QueueService,
   IssueAttachmentService,
   BulkChangeService,
   IssueService,
@@ -88,9 +87,6 @@ export function bindFacadeServices(container: Container): void {
 
   // Board Service
   container.bind(BoardService).toSelf();
-
-  // Queue Service
-  container.bind(QueueService).toSelf();
 
   // Issue Attachment Service
   container.bind(IssueAttachmentService).toSelf();

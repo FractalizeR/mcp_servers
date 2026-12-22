@@ -8,23 +8,19 @@
 ## 🎯 Архитектура
 
 ```
-YandexTrackerFacade (< 150 LOC, только делегирование)
-        ↓
-14 Доменных Сервисов (< 200 LOC каждый)
-        ↓
-API Operations (конкретные HTTP запросы)
+YandexTrackerFacade → доменные сервисы → API Operations
+                    → операции очередей
 ```
 
 ### Принципы
 
-- **SRP (Single Responsibility)**: Facade ТОЛЬКО делегирует вызовы сервисам
-- **NO Business Logic**: Вся бизнес-логика в доменных сервисах
+- Фасад делегирует вызовы сервисам и операциям очередей без бизнес-логики.
 - **Type-Safe DI**: Все зависимости через InversifyJS с декораторами `@inject`
 - **NO Manual Initialization**: Всё извлекается из DI контейнера
 
 ---
 
-## 📦 Доменные Сервисы (14)
+## 📦 Зависимости фасада
 
 ### 1. UserService
 - **Методы**: `ping()`
@@ -42,9 +38,10 @@ API Operations (конкретные HTTP запросы)
 - **Методы**: `getAttachments()`, `uploadAttachment()`, `downloadAttachment()`, `deleteAttachment()`, `getThumbnail()`
 - **Домен**: Работа с файлами задач
 
-### 5. QueueService
+### 5. Операции очередей
 - **Методы**: `getQueues()`, `getQueue()`, `createQueue()`, `updateQueue()`, `getQueueFields()`, `manageQueueAccess()`
-- **Домен**: Управление очередями
+- `QueueServicesContainer.queue` содержит `QueueOperationsContainer`. Фасад вызывает
+  `execute` соответствующей операции напрямую. Компоненты остаются в `QueueServicesContainer.component`.
 
 ### 6. ComponentService
 - **Методы**: `getComponents()`, `createComponent()`, `updateComponent()`
@@ -85,45 +82,17 @@ API Operations (конкретные HTTP запросы)
 ### Через DI контейнер (Production)
 
 ```typescript
-import { container } from '#composition-root/container.js';
-import { YandexTrackerFacade } from '#tracker_api/facade/yandex-tracker.facade.js';
+import { createContainer, loadConfig, TYPES, type YandexTrackerFacade } from '@fractalizer/mcp-server-yandex-tracker';
 
-// Автоматическое разрешение всех 14 сервисов
-const facade = container.get(YandexTrackerFacade);
-
-// Использование
-const result = await facade.ping();
-const issues = await facade.findIssues({ query: 'status: open' });
+const container = await createContainer(loadConfig());
+const facade = container.get<YandexTrackerFacade>(TYPES.YandexTrackerFacade);
 ```
 
 ### Ручная инъекция (Testing)
 
-```typescript
-import { YandexTrackerFacade } from '#tracker_api/facade/yandex-tracker.facade.js';
-import { UserService, IssueService /* ... */ } from '#tracker_api/facade/services/index.js';
-
-// Создаём моки сервисов
-const mockUserService = { ping: vi.fn() } as unknown as UserService;
-const mockIssueService = { /* ... */ } as unknown as IssueService;
-// ... остальные 12 сервисов
-
-// Инжектим моки
-const facade = new YandexTrackerFacade(
-  mockUserService,
-  mockIssueService,
-  mockIssueLinkService,
-  mockIssueAttachmentService,
-  mockQueueService,
-  mockComponentService,
-  mockFieldService,
-  mockCommentService,
-  mockChecklistService,
-  mockWorklogService,
-  mockBulkChangeService,
-  mockBoardService,
-  mockSprintService
-);
-```
+В [тестах очередей](../../../tests/tracker_api/facade/yandex-tracker.facade.queue.test.ts)
+фасад получает реальные операции с `MockHttpClient`. Так проверяются путь, тело запроса,
+пагинация и передача ошибок без обращения к API.
 
 ---
 
@@ -143,10 +112,10 @@ const facade = new YandexTrackerFacade(
 
 ### Unit тесты
 
-Все тесты находятся в `tests/tracker_api/facade/yandex-tracker.facade.test.ts`.
+Тесты находятся в `tests/tracker_api/facade/`.
 
 **Стратегия**:
-- Мокаем 14 сервисов через `vi.fn()`
+- Мокаем сервисы через `vi.fn()`
 - Проверяем делегирование вызовов (facade → service)
 - Проверяем передачу параметров и возврат результатов
 

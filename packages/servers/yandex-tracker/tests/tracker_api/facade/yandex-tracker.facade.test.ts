@@ -114,14 +114,7 @@ describe('YandexTrackerFacade', () => {
     } as unknown as IssueServicesContainer;
 
     mockQueuesContainer = {
-      queue: {
-        getQueues: vi.fn(),
-        getQueue: vi.fn(),
-        createQueue: vi.fn(),
-        updateQueue: vi.fn(),
-        getQueueFields: vi.fn(),
-        manageQueueAccess: vi.fn(),
-      },
+      queue: {},
       component: {
         getComponents: vi.fn(),
         createComponent: vi.fn(),
