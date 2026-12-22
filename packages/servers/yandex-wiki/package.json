@@ -67,7 +67,7 @@
     "lint": "npm run lint:src && npm run lint:tests",
     "lint:fix": "eslint src scripts --ext .ts --fix",
     "lint:quiet": "npm run lint:src -- --quiet && npm run lint:tests -- --quiet",
-    "lint:src": "eslint src scripts --ext .ts --max-warnings=6",
+    "lint:src": "eslint src scripts --ext .ts --max-warnings=5",
     "lint:tests": "eslint tests --ext .ts --max-warnings=174",
     "mcp:connect": "npm run build && node dist/cli/bin/mcp-connect.js connect",
     "mcp:disconnect": "npm run build && node dist/cli/bin/mcp-connect.js disconnect",
