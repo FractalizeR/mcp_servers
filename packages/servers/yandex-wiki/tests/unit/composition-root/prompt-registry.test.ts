@@ -12,7 +12,10 @@ import type { PromptRegistry } from '@fractalizer/mcp-core';
 import { createContainer } from '../../../src/composition-root/container.js';
 import { TYPES } from '../../../src/composition-root/types.js';
 import type { ServerConfig } from '../../../src/config/index.js';
-import { SECTION_SUMMARY, DOCUMENT_UPDATE_PREP } from '../../../src/prompts/index.js';
+import {
+  SECTION_SUMMARY,
+  DOCUMENT_UPDATE_PREP,
+} from '../../../src/prompts/wiki-prompt.provider.js';
 
 const fakeConfig: ServerConfig = {
   token: 'OAuth fake-token',
