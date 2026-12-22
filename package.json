@@ -41,8 +41,8 @@
     "format:check": "prettier --check \"packages/**/src/**/*.ts\" \"packages/**/tests/**/*.ts\" \"packages/**/scripts/**/*.ts\" \"scripts/**/*.ts\"",
     "format:pkg": "sort-package-json package.json packages/framework/*/package.json packages/servers/*/package.json packages/wrappers/*/package.json",
     "postinstall": "./scripts/install-gitleaks.sh",
-    "knip": "turbo run knip",
-    "knip:root": "./scripts/run-knip.sh",
+    "knip": "npm run knip:root",
+    "knip:root": "knip --strict",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "lint:quiet": "turbo run lint:quiet",
@@ -53,7 +53,7 @@
     "loc:full": "cloc packages/framework packages/servers --exclude-dir=node_modules,dist,.git",
     "pre-commit": "npm run validate:quiet",
     "prepare": "husky || true",
-    "quality": "turbo run cpd depcruise knip",
+    "quality": "npm run knip:root && turbo run cpd depcruise",
     "reinstall": "npm run clean:all && npm install",
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
@@ -67,7 +67,7 @@
     "validate:docs": "turbo run validate:docs",
     "validate:docs:root": "tsx scripts/validate-docs-size.ts",
     "validate:quiet": "./scripts/validate.sh --quiet",
-    "validate:security": "turbo run knip && npm run audit:socket && npm run audit:lockfile && npm run audit:secrets",
+    "validate:security": "npm run knip:root && npm run audit:socket && npm run audit:lockfile && npm run audit:secrets",
     "vitest:ui": "vitest --ui --coverage"
   },
   "overrides": {
