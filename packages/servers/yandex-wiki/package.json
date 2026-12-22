@@ -53,7 +53,7 @@
     "CLAUDE.md"
   ],
   "scripts": {
-    "build": "tsc -b && npm run build:bundle",
+    "build": "npm run clean && tsc -b && npm run build:bundle",
     "build:bundle": "tsup",
     "build:mcpb": "npm run build && tsx ../scripts/increment-build.ts && tsx ../scripts/build-mcpb.ts",
     "clean": "rimraf dist",

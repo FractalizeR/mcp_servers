@@ -6,7 +6,7 @@
       "project": ["scripts/**/*.ts"]
     },
     "packages/framework/infrastructure": {
-      "entry": ["src/index.ts!"],
+      "entry": ["src/index.ts!", "src/config.ts!"],
       "project": ["src/**/*.ts!"],
       "ignoreDependencies": ["pino-pretty"]
     },
@@ -24,7 +24,7 @@
       "project": ["src/**/*.ts!"]
     },
     "packages/servers/yandex-tracker": {
-      "entry": ["src/index.ts!", "src/cli/bin/*.ts!"],
+      "entry": ["src/index.ts!", "src/server.ts!", "src/cli/bin/*.ts!"],
       "project": ["src/**/*.ts!"],
       "ignoreDependencies": [
         "@modelcontextprotocol/server",
@@ -33,7 +33,7 @@
       ]
     },
     "packages/servers/yandex-wiki": {
-      "entry": ["src/index.ts!", "src/cli/bin/*.ts!"],
+      "entry": ["src/index.ts!", "src/server.ts!", "src/cli/bin/*.ts!"],
       "project": ["src/**/*.ts!"],
       "ignoreDependencies": [
         "@modelcontextprotocol/server",

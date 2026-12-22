@@ -59,7 +59,7 @@
     "benchmark": "tsx benchmarks/cli-performance.ts",
     "benchmark:all": "npm run benchmark && npm run benchmark:bundle",
     "benchmark:bundle": "bash benchmarks/bundle-size.sh",
-    "build": "tsc -b && npm run build:bundle",
+    "build": "npm run clean && tsc -b && npm run build:bundle",
     "build:bundle": "tsup",
     "build:mcpb": "npm run build && tsx ../scripts/increment-build.ts && tsx ../scripts/build-mcpb.ts",
     "clean": "rimraf dist",
