@@ -17,7 +17,7 @@ export {
   type SchemaToDefinitionOptions,
 } from './schema-to-definition.js';
 
-// Адаптер для zod-to-json-schema
+// Адаптер нативной JSON Schema Zod для MCP
 export {
   zodToMcpInputSchema,
   extractRequiredFields,

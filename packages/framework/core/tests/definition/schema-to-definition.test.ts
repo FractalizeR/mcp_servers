@@ -286,8 +286,6 @@ describe('generateDefinitionFromSchema', () => {
         includeDescriptions: false,
       });
 
-      // Descriptions должны отсутствовать (если они были добавлены через .describe())
-      // Это зависит от поведения zod-to-json-schema
       expect(inputSchema).toBeDefined();
     });
 
