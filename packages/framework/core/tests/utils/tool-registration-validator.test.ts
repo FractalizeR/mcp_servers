@@ -34,13 +34,24 @@ async function addFile(relativePath: string): Promise<string> {
 }
 
 describe('validateToolRegistration', () => {
+  it('учитывает base только внутри проверяемого каталога', async () => {
+    await addFile('base/project/operations/load.operation.ts');
+    const result = await validateToolRegistration({
+      ...config,
+      srcPath: join(config.srcPath, 'base/project'),
+      operationsPath: 'operations',
+      operationClasses: [{ name: 'LoadOperation' }],
+    });
+    expect(result.unregisteredOperations).toEqual([]);
+  });
+
   it('сопоставляет вложенные файлы с именами классов и дополняет стандартные исключения', async () => {
     for (const dir of ['tools', 'operations']) {
       const suffix = dir === 'tools' ? 'tool' : 'operation';
       await addFile(`${dir}/api/get-item.${suffix}.ts`);
       await addFile(`${dir}/base/abstract-item.${suffix}.ts`);
       await addFile(`${dir}/generated/auto-item.${suffix}.ts`);
-      await addFile(`${dir}/123.${suffix}.ts`);
+      if (dir === 'tools') await addFile('tools/123.tool.ts');
       await addFile(`${dir}/other.${suffix}.test.ts`);
     }
     const tool = await addFile('tools/api/update-item-v2.tool.ts');
@@ -78,10 +89,31 @@ describe('validateToolRegistration', () => {
     expect(registered).toMatchObject({ success: true, unregisteredTools: [] });
   });
 
-  it('различает отключённую проверку операций и пустой реестр', async () => {
+  it('пропускает проверку только без обоих параметров операций', async () => {
+    expect(await validateToolRegistration(config)).toMatchObject({
+      success: true,
+      unregisteredOperations: [],
+    });
+  });
+
+  it.each([
+    { operationsPath: 'operations' },
+    { operationClasses: [] },
+    { operationsPath: ' ', operationClasses: [] },
+  ])('отклоняет неполную конфигурацию операций: %j', async (options) => {
+    const report = await validateToolRegistration({ ...config, ...options });
+    expect(report.success).toBe(false);
+    expect(report.unregisteredOperations).toEqual([
+      expect.stringMatching(/operationsPath.*operationClasses/),
+    ]);
+  });
+
+  it('отклоняет пустой реестр и принимает полный', async () => {
     const path = await addFile('operations/load.operation.ts');
     const options = { ...config, operationsPath: 'operations' };
-    expect(await validateToolRegistration(options)).toMatchObject({
+    expect(
+      await validateToolRegistration({ ...options, operationClasses: [{ name: 'LoadOperation' }] })
+    ).toMatchObject({
       success: true,
       unregisteredOperations: [],
     });
@@ -89,6 +121,66 @@ describe('validateToolRegistration', () => {
       success: false,
       unregisteredOperations: [`LoadOperation (${path})`],
     });
+  });
+
+  it('различает ошибку чтения и отсутствие файлов после исключений', async () => {
+    const options = { ...config, operationsPath: 'operations', operationClasses: [] };
+    const missing = await validateToolRegistration(options);
+    expect(missing.success).toBe(false);
+    expect(missing.unregisteredOperations).toEqual([expect.stringMatching(/ENOENT.*operations/)]);
+    await addFile('operations/base/load.operation.ts');
+    const empty = await validateToolRegistration(options);
+    expect(empty.success).toBe(false);
+    expect(empty.unregisteredOperations).toEqual([expect.stringContaining('*.operation.ts')]);
+  });
+
+  it('сообщает об обоих расхождениях даже при равном числе файлов и классов', async () => {
+    const path = await addFile('operations/load.operation.ts');
+    const report = await validateToolRegistration({
+      ...config,
+      operationsPath: 'operations',
+      operationClasses: [{ name: 'SaveOperation' }],
+    });
+    expect(report.success).toBe(false);
+    expect(report.unregisteredOperations).toEqual([
+      `LoadOperation (${path})`,
+      expect.stringContaining('SaveOperation'),
+    ]);
+  });
+
+  it('отклоняет дубли имён файлов и классов независимо друг от друга', async () => {
+    await addFile('operations/a/load.operation.ts');
+    await addFile('operations/b/load.operation.ts');
+    await addFile('operations/save.operation.ts');
+    const report = await validateToolRegistration({
+      ...config,
+      operationsPath: 'operations',
+      operationClasses: [
+        { name: 'LoadOperation' },
+        { name: 'SaveOperation' },
+        { name: 'SaveOperation' },
+      ],
+    });
+    expect(report.success).toBe(false);
+    expect(report.unregisteredOperations).toHaveLength(2);
+    expect(report.unregisteredOperations).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('LoadOperation'),
+        expect.stringContaining('SaveOperation'),
+      ])
+    );
+  });
+
+  it('не пропускает файл, имя которого нельзя сопоставить с классом', async () => {
+    await addFile('operations/load.operation.ts');
+    const invalid = await addFile('operations/123.operation.ts');
+    const report = await validateToolRegistration({
+      ...config,
+      operationsPath: 'operations',
+      operationClasses: [{ name: 'LoadOperation' }],
+    });
+    expect(report.success).toBe(false);
+    expect(report.unregisteredOperations).toEqual([expect.stringContaining(invalid)]);
   });
 
   it('требует согласия на изменение, даже если внутри слова встречается get', async () => {
@@ -190,6 +282,7 @@ describe('runValidation', () => {
   });
 
   it('при предупреждении печатает статистику зарегистрированных классов', async () => {
+    await addFile('operations/find.operation.ts');
     const { log, error, warn, exit } = captureOutput();
     await runValidation({
       ...config,
@@ -197,6 +290,7 @@ describe('runValidation', () => {
         { name: 'FindTool', METADATA: { name: 'find_item', requiresExplicitUserConsent: true } },
         { name: 'PingTool' },
       ],
+      operationsPath: 'operations',
       operationClasses: [{ name: 'FindOperation' }],
     });
     expect(exit).not.toHaveBeenCalled();

@@ -4,12 +4,13 @@
  * Проверяет:
  * 1. Что все Tool классы зарегистрированы в definitions
  * 2. Корректность флага requiresExplicitUserConsent
+ * 3. Взаимно однозначное соответствие файлов и классов Operations
  *
  * Используется всеми MCP серверами через конфигурацию.
  */
 
 import { readdir } from 'node:fs/promises';
-import { join, resolve, dirname } from 'node:path';
+import { basename, join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /**
@@ -56,7 +57,7 @@ export interface ToolValidatorConfig {
   /** Паттерны read-only операций (не требуют consent) */
   readOnlyPatterns?: string[];
 
-  /** Опционально: массив зарегистрированных Operation классов */
+  /** Для серверов с операциями задаётся вместе с operationsPath */
   operationClasses?: readonly OperationClass[];
 
   /** Опционально: путь к директории operations относительно src */
@@ -96,7 +97,8 @@ export interface ToolValidationResult {
 async function findFiles(
   dir: string,
   pattern: RegExp,
-  excludePatterns: RegExp[] = []
+  excludePatterns: RegExp[],
+  readErrors?: string[]
 ): Promise<string[]> {
   const results: string[] = [];
 
@@ -107,17 +109,18 @@ async function findFiles(
       const fullPath = join(dir, entry.name);
 
       // Проверка на исключения
+      if (entry.isDirectory() && entry.name === 'base') continue;
       if (excludePatterns.some((p) => p.test(fullPath))) continue;
 
       if (entry.isDirectory()) {
-        const subResults = await findFiles(fullPath, pattern, excludePatterns);
+        const subResults = await findFiles(fullPath, pattern, excludePatterns, readErrors);
         results.push(...subResults);
       } else if (entry.isFile() && pattern.test(entry.name)) {
         results.push(fullPath);
       }
     }
-  } catch {
-    // Игнорируем ошибки доступа
+  } catch (error) {
+    readErrors?.push(`Ошибка обхода ${dir}: ${String(error)}`);
   }
 
   return results;
@@ -127,12 +130,15 @@ async function findFiles(
  * Извлечение имени класса из пути к файлу
  * Пример: 'src/tools/tasks/get-task.tool.ts' → 'GetTaskTool'
  */
-function extractClassName(filePath: string, suffix: string): string | null {
-  const match = filePath.match(new RegExp(`([a-zA-Z][a-z0-9-]+)\\.${suffix}\\.ts$`, 'i'));
-  if (!match?.[1]) return null;
+function extractClassName(filePath: string, suffix: 'operation' | 'tool'): string | null {
+  const pattern =
+    suffix === 'operation'
+      ? /^([a-z][a-z0-9-]*)\.operation\.ts$/i
+      : /([a-z][a-z0-9-]+)\.tool\.ts$/i;
+  const kebabName = basename(filePath).match(pattern)?.[1];
+  if (!kebabName) return null;
 
   // Конвертируем kebab-case в PascalCase
-  const kebabName = match[1];
   const pascalName = kebabName
     .split('-')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -147,7 +153,7 @@ function extractClassName(filePath: string, suffix: string): string | null {
 async function findUnregisteredTools(config: ToolValidatorConfig): Promise<string[]> {
   const toolsDir = resolve(config.srcPath, config.toolsPath);
 
-  const defaultExcludes = [/base-tool\.ts$/, /\/base\//];
+  const defaultExcludes = [/base-tool\.ts$/];
   const excludePatterns = [...defaultExcludes, ...(config.toolExcludePatterns ?? [])];
 
   const toolFiles = await findFiles(toolsDir, /\.tool\.ts$/, excludePatterns);
@@ -165,32 +171,47 @@ async function findUnregisteredTools(config: ToolValidatorConfig): Promise<strin
   return unregisteredTools;
 }
 
-/**
- * Проверка регистрации Operations (опционально)
- */
-async function findUnregisteredOperations(config: ToolValidatorConfig): Promise<string[]> {
-  if (!config.operationClasses || !config.operationsPath) {
-    return [];
+function compareOperations(files: string[], classes: readonly OperationClass[]): string[] {
+  const errors: string[] = [];
+  const registered = new Set<string>();
+  for (const { name } of classes) {
+    if (registered.has(name)) errors.push(`Повторная регистрация: ${name}`);
+    registered.add(name);
   }
 
-  const operationsDir = resolve(config.srcPath, config.operationsPath);
-
-  const defaultExcludes = [/base-operation\.ts$/, /\/base\//];
-  const excludePatterns = [...defaultExcludes, ...(config.operationExcludePatterns ?? [])];
-
-  const operationFiles = await findFiles(operationsDir, /\.operation\.ts$/, excludePatterns);
-
-  const registeredOperations = config.operationClasses.map((OpClass) => OpClass.name);
-  const unregisteredOperations: string[] = [];
-
-  for (const filePath of operationFiles) {
-    const className = extractClassName(filePath, 'operation');
-    if (className && !registeredOperations.includes(className)) {
-      unregisteredOperations.push(`${className} (${filePath})`);
+  const byName = new Map<string, string>();
+  for (const file of files) {
+    const name = extractClassName(file, 'operation');
+    if (!name) {
+      errors.push(`Некорректное имя файла операции: ${file}`);
+      continue;
     }
+    const previous = byName.get(name);
+    if (previous) errors.push(`Два файла для ${name}: ${previous}, ${file}`);
+    byName.set(name, file);
+    if (!registered.has(name)) errors.push(`${name} (${file})`);
   }
 
-  return unregisteredOperations;
+  for (const name of registered) {
+    if (!byName.has(name)) errors.push(`Нет файла для зарегистрированной операции: ${name}`);
+  }
+  return errors;
+}
+
+async function findUnregisteredOperations(config: ToolValidatorConfig): Promise<string[]> {
+  const { operationsPath, operationClasses } = config;
+  if (operationsPath === undefined && operationClasses === undefined) return [];
+  if (!operationsPath?.trim() || !operationClasses) {
+    return ['Для проверки операций укажи operationsPath и operationClasses вместе'];
+  }
+
+  const dir = resolve(config.srcPath, operationsPath);
+  const excludes = [/base-operation\.ts$/, ...(config.operationExcludePatterns ?? [])];
+  const readErrors: string[] = [];
+  const files = await findFiles(dir, /\.operation\.ts$/, excludes, readErrors);
+  if (readErrors.length > 0) return readErrors;
+  if (files.length === 0) return [`В ${dir} не найдено файлов *.operation.ts`];
+  return compareOperations(files, operationClasses);
 }
 
 /**
@@ -302,10 +323,10 @@ export async function runValidation(config: ToolValidatorConfig): Promise<void> 
   // Проверка регистрации Operations
   if (result.unregisteredOperations.length > 0) {
     hasErrors = true;
-    console.error('❌ Незарегистрированные Operations:');
+    console.error('❌ Ошибки регистрации Operations:');
     result.unregisteredOperations.forEach((op) => console.error(`   - ${op}`));
     console.error(
-      `\n💡 Добавь их в packages/servers/${config.serverName}/src/composition-root/definitions/operation-definitions.ts\n`
+      `\n💡 Проверь packages/servers/${config.serverName}/src/composition-root/definitions/operation-definitions.ts\n`
     );
   }
 
