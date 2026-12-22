@@ -20,7 +20,7 @@ export default defineConfig([
     outDir: 'dist/cli/bin',
     format: ['esm'],
     platform: 'node',
-    target: 'node18',
+    target: 'node26',
     sourcemap: true,
     bundle: true,
     shims: true,

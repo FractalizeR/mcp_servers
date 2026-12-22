@@ -4,6 +4,8 @@ This is a convenience wrapper for [`@fractalizer/mcp-server-yandex-tracker`](htt
 
 ## Installation
 
+Requires Node.js 26 or newer.
+
 ```bash
 npm install -g mcp-server-yandex-tracker
 # or

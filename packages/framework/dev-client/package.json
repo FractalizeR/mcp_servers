@@ -58,11 +58,11 @@
     "validate:quiet": "npm run lint:quiet && npm run typecheck && npm run typecheck:tests && npm run test:quiet && npm run cpd:quiet && npm run depcruise && npm run validate:docs"
   },
   "dependencies": {
-    "@fractalizer/mcp-cli": "^5.1.0",
+    "@fractalizer/mcp-cli": "^5.1.0 || ^6.0.0",
     "@modelcontextprotocol/client": "^2.6.0",
     "commander": "^14.0.3"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=26.0.0"
   }
 }

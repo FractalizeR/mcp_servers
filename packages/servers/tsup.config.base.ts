@@ -65,7 +65,7 @@ export function defineServerConfig(
     outDir: 'dist',
     format: ['cjs'], // CommonJS для полной совместимости с dynamic require
     platform: 'node',
-    target: 'node22',
+    target: 'node26',
     sourcemap: true,
     clean: true,
     dts: false, // серверы не экспортируют типы
