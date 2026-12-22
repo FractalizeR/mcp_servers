@@ -63,6 +63,7 @@ turbo run $TURBO_TASKS $TURBO_FLAGS
 npm run cpd:quiet:root --silent
 tsx scripts/check-boundaries.ts
 tsx scripts/check-matrix-rejection.ts
+tsx scripts/prepare-release.ts
 
 # ---------------------------------------------------------------------------
 # Root-only tasks (not managed by turbo)
