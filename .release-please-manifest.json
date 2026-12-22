@@ -1,10 +1,10 @@
 {
-  ".": "6.0.0",
-  "packages/framework/infrastructure": "6.0.0",
-  "packages/framework/cli": "6.0.0",
-  "packages/framework/core": "6.0.0",
-  "packages/servers/yandex-tracker": "6.0.0",
-  "packages/servers/yandex-wiki": "6.0.0",
-  "packages/wrappers/mcp-server-yandex-tracker": "6.0.0",
-  "packages/wrappers/mcp-server-yandex-wiki": "6.0.0"
+  ".": "6.1.0",
+  "packages/framework/infrastructure": "6.1.0",
+  "packages/framework/cli": "6.1.0",
+  "packages/framework/core": "6.1.0",
+  "packages/servers/yandex-tracker": "6.1.0",
+  "packages/servers/yandex-wiki": "6.1.0",
+  "packages/wrappers/mcp-server-yandex-tracker": "6.1.0",
+  "packages/wrappers/mcp-server-yandex-wiki": "6.1.0"
 }

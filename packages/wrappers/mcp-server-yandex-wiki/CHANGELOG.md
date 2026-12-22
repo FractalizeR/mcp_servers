@@ -1,5 +1,19 @@
 # Changelog
 
+## [6.1.0](https://github.com/FractalizeR/mcp_servers/compare/v6.0.0...wrapper-yandex-wiki-v6.1.0) (2026-12-22)
+
+
+### Maintenance
+
+* **wrapper-yandex-wiki:** Synchronize mcp-servers versions
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @fractalizer/mcp-server-yandex-wiki bumped from ^6.0.0 to ^6.1.0
+
 ## [6.0.0](https://github.com/FractalizeR/mcp_servers/compare/v5.1.0...wrapper-yandex-wiki-v6.0.0) (2026-12-22)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "@fractalizer/mcp-core",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Core framework for building MCP tools: base classes, utilities, registry",
   "keywords": [
     "mcp",
@@ -68,7 +68,7 @@
     "validate:quiet": "npm run lint:quiet && npm run typecheck && npm run typecheck:tests && npm run test:quiet && npm run cpd:quiet && npm run depcruise && npm run validate:docs"
   },
   "dependencies": {
-    "@fractalizer/mcp-infrastructure": "^6.0.0",
+    "@fractalizer/mcp-infrastructure": "^6.1.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "zod": "~4.4.3"
   },
