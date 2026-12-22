@@ -1,6 +1,6 @@
 {
   "name": "@fractalizer/mcp-server-yandex-tracker",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "MCP Server for Yandex Tracker API integration",
   "keywords": [
     "mcp",
@@ -105,9 +105,9 @@
     "validate:tools": "tsx scripts/validate-tool-registration.ts"
   },
   "dependencies": {
-    "@fractalizer/mcp-cli": "^6.0.0",
-    "@fractalizer/mcp-core": "^6.0.0",
-    "@fractalizer/mcp-infrastructure": "^6.0.0",
+    "@fractalizer/mcp-cli": "^6.1.0",
+    "@fractalizer/mcp-core": "^6.1.0",
+    "@fractalizer/mcp-infrastructure": "^6.1.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "commander": "^15.1.0",
     "inversify": "^8.3.1",
