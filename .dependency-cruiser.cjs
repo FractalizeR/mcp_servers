@@ -3,10 +3,13 @@
  *
  * Валидирует архитектурные правила monorepo:
  * - Граф зависимостей между пакетами
- * - Layered architecture внутри yandex-tracker
+ * - Разделение слоёв внутри MCP-серверов
  * - Изоляция операций (через Facade)
  * - Запрет циклических зависимостей
  */
+
+// Только верхний уровень src: вложенный tools/api/ относится к инструментам.
+const serverApi = '^packages/servers/[^/]+/src/(?:api|[^/]+_api)/';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -129,15 +132,14 @@ module.exports = {
 
     // ================================================
     // 2. MCP SERVERS INTERNAL ARCHITECTURE
-    // (applies to all servers: yandex-tracker, yandex-wiki)
     // ================================================
 
     {
       name: 'server-api-no-mcp',
       severity: 'error',
-      comment: 'API слой серверов (tracker_api, wiki_api) не должен знать о MCP/tools layer',
+      comment: 'API слой серверов не должен знать о MCP/tools layer',
       from: {
-        path: '^packages/servers/[^/]+/src/(tracker_api|wiki_api)/',
+        path: serverApi,
       },
       to: {
         path: '^packages/servers/[^/]+/src/(mcp|tools)/',
@@ -152,12 +154,12 @@ module.exports = {
         path: '^packages/servers/[^/]+/src/(mcp|tools)/',
       },
       to: {
-        path: '^packages/servers/[^/]+/src/(tracker_api|wiki_api)/',
+        path: serverApi,
         pathNot: [
           // Разрешены:
-          '^packages/servers/[^/]+/src/(tracker_api|wiki_api)/facade/',     // Facade (основной интерфейс)
-          '^packages/servers/[^/]+/src/(tracker_api|wiki_api)/entities/',   // Entity типы
-          '^packages/servers/[^/]+/src/(tracker_api|wiki_api)/dto/',        // DTO типы
+          `${serverApi}facade/`,
+          `${serverApi}entities/`,
+          `${serverApi}dto/`,
         ],
       },
     },
@@ -170,14 +172,14 @@ module.exports = {
         path: '^packages/servers/[^/]+/src/',
         pathNot: [
           // Исключения (разрешено импортировать operations):
-          '^packages/servers/[^/]+/src/(tracker_api|wiki_api)/facade/',                           // Facade координирует operations
+          `${serverApi}facade/`,
           '^packages/servers/[^/]+/src/composition-root/container\\.ts$',                                       // DI контейнер регистрирует все зависимости
           '^packages/servers/[^/]+/src/composition-root/definitions/operation-definitions\\.ts$',              // Автоматическая регистрация операций
-          '^packages/servers/[^/]+/src/(tracker_api|wiki_api)/api_operations/',                   // Operations могут импортировать друг друга
+          `${serverApi}api_operations/`,
         ],
       },
       to: {
-        path: '^packages/servers/[^/]+/src/(tracker_api|wiki_api)/api_operations/',
+        path: `${serverApi}api_operations/`,
       },
     },
 
