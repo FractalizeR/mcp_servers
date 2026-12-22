@@ -38,7 +38,7 @@
     "eslint:inspect": "eslint --inspect-config",
     "fix": "turbo run lint:fix && npm run format",
     "format": "npm run format:pkg && prettier --write \"packages/**/src/**/*.ts\" \"packages/**/tests/**/*.ts\" \"packages/**/scripts/**/*.ts\" \"scripts/**/*.ts\"",
-    "format:check": "prettier --check \"packages/**/src/**/*.ts\" \"packages/**/tests/**/*.ts\" \"packages/**/scripts/**/*.ts\" \"scripts/**/*.ts\"",
+    "format:check": "bash scripts/check-format.sh \"packages/**/src/**/*.ts\" \"packages/**/tests/**/*.ts\" \"packages/**/scripts/**/*.ts\" \"scripts/**/*.ts\"",
     "format:pkg": "sort-package-json package.json packages/framework/*/package.json packages/servers/*/package.json packages/wrappers/*/package.json",
     "postinstall": "./scripts/install-gitleaks.sh",
     "knip": "npm run knip:root",
