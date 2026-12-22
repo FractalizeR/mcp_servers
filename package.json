@@ -70,9 +70,6 @@
     "validate:security": "npm run knip:root && npm run audit:socket && npm run audit:lockfile && npm run audit:secrets",
     "vitest:ui": "vitest --ui --coverage"
   },
-  "overrides": {
-    "zod": "^4.1.12"
-  },
   "devDependencies": {
     "@anthropic-ai/mcpb": "^2.1.2",
     "@changesets/cli": "^2.31.1",
