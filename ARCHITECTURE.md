@@ -29,13 +29,13 @@ packages/
 │   │   ├── http/, cache/, async/, logging/
 │   │   └── 0 dependencies
 │   ├── cli/               → @fractalizer/mcp-cli
-│   │   └── depends on: infrastructure
+│   │   └── no workspace dependencies
 │   ├── core/              → @fractalizer/mcp-core
 │   │   ├── tools/base/, utils/, tool-registry
 │   │   └── depends on: infrastructure
 │   └── dev-client/        → @fractalizer/mcp-dev-client (private, devDependency-only)
 │       ├── session/, launch/, secrets/, write-policy/, batch/, cli/
-│       └── depends on: infrastructure, cli, core
+│       └── depends on: cli
 └── servers/
     └── yandex-tracker/    → mcp-server-yandex-tracker
         ├── api_operations/, entities/, tools/, composition-root/

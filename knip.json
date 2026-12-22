@@ -13,15 +13,11 @@
     "packages/framework/core": {
       "entry": ["src/index.ts!"],
       "project": ["src/**/*.ts!"],
-      "ignoreDependencies": ["pino", "inversify"]
+      "ignoreDependencies": ["inversify"]
     },
     "packages/framework/cli": {
       "entry": ["src/index.ts!"],
-      "project": ["src/**/*.ts!"],
-      "ignoreDependencies": [
-        "@fractalizer/mcp-infrastructure",
-        "commander"
-      ]
+      "project": ["src/**/*.ts!"]
     },
     "packages/framework/dev-client": {
       "entry": ["src/index.ts!", "src/cli/bin/*.ts!"],
@@ -31,14 +27,8 @@
       "entry": ["src/index.ts!", "src/cli/bin/*.ts!"],
       "project": ["src/**/*.ts!"],
       "ignoreDependencies": [
-        "@iarna/toml",
         "@modelcontextprotocol/server",
-        "axios",
-        "chalk",
-        "inquirer",
         "mime-types",
-        "ora",
-        "pino",
         "zod"
       ]
     },
@@ -47,10 +37,6 @@
       "project": ["src/**/*.ts!"],
       "ignoreDependencies": [
         "@modelcontextprotocol/server",
-        "axios",
-        "chalk",
-        "inquirer",
-        "pino",
         "zod"
       ]
     },

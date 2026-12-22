@@ -94,13 +94,10 @@ packages/
 
 **Граф зависимостей:**
 ```
-infrastructure (0 зависимостей)
-    ↓
-cli (зависит от infrastructure)
-    ↓
-core (зависит от infrastructure)
-    ↓
-yandex-tracker (зависит от всех framework пакетов)
+core → infrastructure
+dev-client → cli
+yandex-tracker, yandex-wiki → infrastructure, cli, core
+devDependencies обоих серверов → dev-client
 ```
 
 **Подробности:** [ARCHITECTURE.md](./ARCHITECTURE.md)

@@ -24,15 +24,6 @@ export default defineConfig([
     sourcemap: true,
     bundle: true,
     shims: true,
-    external: [
-      // CLI зависимости должны быть установлены как npm пакеты
-      '@modelcontextprotocol/server',
-      'axios',
-      'inversify',
-      'pino',
-      'chalk',
-      'commander',
-      'inquirer',
-    ],
+    external: ['@fractalizer/mcp-cli', 'commander'],
   },
 ]);

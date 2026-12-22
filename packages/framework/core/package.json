@@ -43,7 +43,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -b && tsc-alias",
+    "build": "tsc -b",
     "clean": "rimraf dist",
     "cpd": "jscpd src",
     "cpd:quiet": "jscpd src --silent",
@@ -68,11 +68,9 @@
   "dependencies": {
     "@fractalizer/mcp-infrastructure": "^5.1.0",
     "@modelcontextprotocol/server": "^2.6.0",
-    "pino": "^10.4.0",
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "ajv": "^8.20.0",
     "inversify": "^8.3.1"
   },
   "peerDependencies": {

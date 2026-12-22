@@ -53,7 +53,7 @@
     "CLAUDE.md"
   ],
   "scripts": {
-    "build": "tsc -b && tsc-alias && npm run build:bundle",
+    "build": "tsc -b && npm run build:bundle",
     "build:bundle": "tsup",
     "build:mcpb": "npm run build && tsx ../scripts/increment-build.ts && tsx ../scripts/build-mcpb.ts",
     "clean": "rimraf dist",
@@ -95,21 +95,16 @@
     "@fractalizer/mcp-core": "^5.1.0",
     "@fractalizer/mcp-infrastructure": "^5.1.0",
     "@modelcontextprotocol/server": "^2.6.0",
-    "axios": "^1.22.0",
-    "chalk": "^5.6.2",
     "commander": "^14.0.3",
-    "inquirer": "^13.3.2",
     "inversify": "^8.3.1",
-    "pino": "^10.4.0",
     "reflect-metadata": "^0.2.2",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@fractalizer/mcp-dev-client": "^2.0.0",
-    "@modelcontextprotocol/client": "^2.6.0",
     "@types/inquirer": "^9.0.10",
     "ajv": "^8.20.0",
-    "axios-mock-adapter": "^2.1.0",
+    "axios": "^1.22.0",
     "tsup": "^8.5.1"
   },
   "engines": {

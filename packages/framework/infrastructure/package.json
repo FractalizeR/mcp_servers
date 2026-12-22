@@ -51,7 +51,7 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -b && tsc-alias",
+    "build": "tsc -b",
     "clean": "rimraf dist",
     "cpd": "jscpd src",
     "cpd:quiet": "jscpd src --silent",

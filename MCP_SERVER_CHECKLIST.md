@@ -41,7 +41,7 @@ main().catch((error) => {
     "mcp-connect": "./dist/cli/bin/mcp-connect.js"
   },
   "scripts": {
-    "build": "tsc -b && tsc-alias && npm run build:bundle",
+    "build": "tsc -b && npm run build:bundle",
     "build:bundle": "tsx ../scripts/increment-build.ts && tsup",
     "test:smoke": "vitest run tests/smoke",
     "test:smoke:server": "tsx scripts/smoke-test-server.ts",
