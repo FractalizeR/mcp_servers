@@ -5,6 +5,46 @@
 * **core:** добавить билдер подсказки об оптимистичной блокировке ([bcae3bc](https://github.com/FractalizeR/mcp_servers/commit/bcae3bc3ce7d96a8f9960dc3af13597b92388564))
 * **tracker,wiki:** объяснить параметр блокировки в описаниях инструментов ([4f907c5](https://github.com/FractalizeR/mcp_servers/commit/4f907c5517a9051e1513d07a69670a912329d43c))
 
+## [6.0.0](https://github.com/FractalizeR/mcp_servers/compare/v5.1.0...v6.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **runtime:** All packages and MCPB hosts require Node.js 26 or newer.
+* **runtime:** требовать Node.js 26 для всех пакетов и MCPB
+
+### Features
+
+* **runtime:** require Node.js 26 and streamline MCP server startup ([#415](https://github.com/FractalizeR/mcp_servers/issues/415)) ([49d8547](https://github.com/FractalizeR/mcp_servers/commit/49d85472f7498d545b223789c0174318018f2edb))
+* **runtime:** требовать Node.js 26 для всех пакетов и MCPB ([4e5af5d](https://github.com/FractalizeR/mcp_servers/commit/4e5af5dc9fca2c113d0cecd930dff00324ad85bf))
+
+
+### Bug Fixes
+
+* **build:** включить лицензии Axios и агентов в бандлы серверов ([c94e768](https://github.com/FractalizeR/mcp_servers/commit/c94e768e44e2f564b028c3dcd12ccb23cc5c91b5))
+* **ci:** обновлять кеш документации при изменении валидатора ([bee9f88](https://github.com/FractalizeR/mcp_servers/commit/bee9f88ac73102ccbbdb0a2fc76c206d8863b421))
+* **core:** собирать реестр атомарно и проверять классы до привязки ([47fcf17](https://github.com/FractalizeR/mcp_servers/commit/47fcf17307e5be96e64765350e0376958b61d88c))
+* **dev-client:** использовать локальный CLI 5.1 ([75f95c6](https://github.com/FractalizeR/mcp_servers/commit/75f95c6d55ba5a4f832d28d8b7fba048d3fc2f44))
+* **schema:** разделить Zod MCPB и совместимую ветку 4.4 ([b0b5c9d](https://github.com/FractalizeR/mcp_servers/commit/b0b5c9d1711a410fa2355a1a6276ed79f4350ada))
+* **tracker:** разрешать запись после согласования MCP Apps ([ba16104](https://github.com/FractalizeR/mcp_servers/commit/ba1610457b7aedf996be7bd6a40249bf216aaed9))
+* **validation:** восстановить проверку Knip и проекты Vitest ([062ce2c](https://github.com/FractalizeR/mcp_servers/commit/062ce2c07324b96207819b091e285bbc9f53e5f6))
+
+
+### Performance
+
+* **ci:** сохранять кеш Prettier только после успешной проверки ([0f3dbbd](https://github.com/FractalizeR/mcp_servers/commit/0f3dbbd3d77a3970ffa23c45b4c1f5b4d6fa5328))
+
+
+### Refactoring
+
+* **core:** вынести запуск stdio-сервера в общую функцию ([fbd8790](https://github.com/FractalizeR/mcp_servers/commit/fbd87906a480a8c504ccccf34a00c085d5bb85f6))
+* **scripts:** использовать встроенный glob Node.js ([ac92aec](https://github.com/FractalizeR/mcp_servers/commit/ac92aec0c59f7c435cafee76a5efb1af24da1ed3))
+* **servers:** объединить запуск и регистрацию Tracker и Wiki ([ea2e0a1](https://github.com/FractalizeR/mcp_servers/commit/ea2e0a1630a32f7617c31c9037bd9940e3e86ab0))
+* **tracker:** убрать лишние внутренние реэкспорты ([94421a4](https://github.com/FractalizeR/mcp_servers/commit/94421a4e019121b383b397224ffd6633aeb90143))
+* **tracker:** убрать неиспользуемые внутренние экспорты ([0ff4722](https://github.com/FractalizeR/mcp_servers/commit/0ff47226aab7e0e5ff9a3a21a07c86bbbcaab367))
+* **wiki:** убрать лишние внутренние реэкспорты ([08860ad](https://github.com/FractalizeR/mcp_servers/commit/08860ad5fc89f746acf9a9e3a8f7d55f8105299c))
+* **wiki:** убрать лишние экспорты и дублирование фильтрации ([7e8133b](https://github.com/FractalizeR/mcp_servers/commit/7e8133bd8702579064b1f2b0b83a04fd1e4f7d1f))
+
 ## [5.0.1](https://github.com/FractalizeR/mcp_servers/compare/v5.0.0...v5.0.1) (2026-08-28)
 
 ### Bug Fixes
