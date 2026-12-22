@@ -107,7 +107,7 @@
     "@fractalizer/mcp-core": "^5.1.0",
     "@fractalizer/mcp-infrastructure": "^5.1.0",
     "@modelcontextprotocol/server": "^2.6.0",
-    "commander": "^14.0.3",
+    "commander": "^15.1.0",
     "inversify": "^8.3.1",
     "mime-types": "^3.0.2",
     "reflect-metadata": "^0.2.2",
@@ -115,7 +115,6 @@
   },
   "devDependencies": {
     "@fractalizer/mcp-dev-client": "^2.0.0",
-    "@types/inquirer": "^9.0.10",
     "@types/jsdom": "^21.1.7",
     "@types/mime-types": "^3.0.1",
     "ajv": "^8.20.0",

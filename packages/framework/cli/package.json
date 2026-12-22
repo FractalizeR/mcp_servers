@@ -75,12 +75,9 @@
   },
   "dependencies": {
     "@iarna/toml": "^2.2.5",
-    "chalk": "^5.6.2",
-    "inquirer": "^13.3.2",
-    "ora": "^9.4.1"
-  },
-  "devDependencies": {
-    "@types/inquirer": "^9.0.10"
+    "chalk": "^6.0.1",
+    "inquirer": "^16.0.2",
+    "ora": "^10.0.0"
   },
   "engines": {
     "node": ">=26.0.0"

@@ -174,5 +174,27 @@ describe('InteractivePrompter', () => {
       ]);
       expect(result).toBe('b');
     });
+
+    it('принимает пустую строку, если она есть среди вариантов', async () => {
+      inquirerPromptMock.mockResolvedValue({ selected: '' });
+      await expect(
+        InteractivePrompter.promptSelection('Pick', [{ name: 'Default', value: '' }])
+      ).resolves.toBe('');
+    });
+
+    it('отклоняет посторонний ответ, не раскрывая его в ошибке', async () => {
+      inquirerPromptMock.mockResolvedValue({ selected: 'private-input' });
+      await expect(
+        InteractivePrompter.promptSelection('Pick', [{ name: 'A', value: 'a' }])
+      ).rejects.toThrow(/^Выбранный вариант отсутствует в списке$/);
+    });
+
+    it('передаёт отмену вызывающему коду', async () => {
+      const cancellation = new Error('Cancelled');
+      inquirerPromptMock.mockRejectedValue(cancellation);
+      await expect(
+        InteractivePrompter.promptSelection('Pick', [{ name: 'A', value: 'a' }])
+      ).rejects.toBe(cancellation);
+    });
   });
 });
