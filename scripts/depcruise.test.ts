@@ -1,8 +1,9 @@
-import { deepStrictEqual, strictEqual } from 'node:assert/strict';
+import { deepStrictEqual, ok, strictEqual } from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { findPackageJSON } from 'node:module';
 import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 test('dependency-cruiser различает workspace, локальные файлы и соседний сервер', (t) => {
@@ -33,10 +34,13 @@ test('dependency-cruiser различает workspace, локальные фай
     join(cwd, 'packages/servers/third/src/index.ts'),
     `import 'dev-client'; export * from 'first'; import '../../first/src/local.js'; import './local.js';`
   );
+  const manifest = findPackageJSON('dependency-cruiser', import.meta.url);
+  ok(manifest);
+  const { bin } = JSON.parse(readFileSync(manifest, 'utf8')) as { bin: { depcruise: string } };
   const result = spawnSync(
     process.execPath,
     [
-      resolve('node_modules/dependency-cruiser/bin/dependency-cruise.mjs'),
+      resolve(dirname(manifest), bin.depcruise),
       'packages',
       '-c',
       resolve('.dependency-cruiser.cjs'),
@@ -45,6 +49,7 @@ test('dependency-cruiser различает workspace, локальные фай
     ],
     { cwd, encoding: 'utf8' }
   );
+  ok(result.stdout, result.error?.message ?? result.stderr);
   const graph = JSON.parse(result.stdout) as {
     modules: { dependencies: { couldNotResolve: boolean }[] }[];
     summary: { violations: { rule: { name: string } }[] };
