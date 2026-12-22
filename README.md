@@ -105,6 +105,9 @@ yandex-tracker (зависит от всех framework пакетов)
 
 ### Для контрибьюторов
 
+Для разработки и CI используй Node.js 26 LTS (см. [`.nvmrc`](.nvmrc)).
+Запускай задачи через npm: ключи кеша Turbo учитывают версии Node.js и npm.
+
 ```bash
 # Клонируй и настрой
 git clone https://github.com/FractalizeR/mcp_servers.git

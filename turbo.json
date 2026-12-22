@@ -144,6 +144,7 @@
     }
   },
   "globalDependencies": [
+    ".nvmrc",
     ".npmrc",
     "package-lock.json",
     ".jscpd.json",
@@ -153,5 +154,5 @@
     "packages/framework/tsconfig.base.json",
     "packages/servers/tsconfig.base.json"
   ],
-  "globalEnv": ["NODE_ENV"]
+  "globalEnv": ["NODE_ENV", "npm_config_user_agent"]
 }
