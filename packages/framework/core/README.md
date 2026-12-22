@@ -184,20 +184,23 @@ function buildOptimisticLockDescription(options: {
 
 **Implementation:** [src/tool-registry/tool-registry.ts](src/tool-registry/tool-registry.ts)
 
-**Class signature:**
-```typescript
-class ToolRegistry {
-  constructor(
-    container: Container,
-    logger: Logger,
-    toolClasses: ReadonlyArray<ToolClass>,
-    filterService?: ToolFilterService
-  );
+`bindToolClasses(classes, bind, create)` checks the complete constructor list, then passes
+each `Symbol.for(ToolClass.name)` and a lazy factory to `bind`. Keep the dependency
+container and the choice of scope in the server. If `bind` throws, discard that container.
+Use the same classes to construct `ToolRegistry(container, logger, classes, accessPolicy)`.
 
-  getDefinitions(): ToolDefinition[];  // Filtered & sorted
-  executeToolByName(name: string, params: ToolCallParams): Promise<ToolResult>;
-}
-```
+The registry publishes its map only after every tool and definition has been resolved.
+After a failure, the next access retries initialization. The container retains its
+singletons. Recursive access during initialization throws.
+
+### runStdioServer()
+
+For a standalone entry point, pass a log label, the URL of the server's own `package.json`
+and an async factory returning `{ logger, options }`. The runner calls `options()` once
+the logger is available. Return the adapter options except `logger` and `version`.
+Missing package metadata falls back to `0.0.0`. Startup failures log the stage and
+terminate the process with code 1. See [Wiki](../../servers/yandex-wiki/src/server.ts).
+For an embedded server, use `createMcpServerAdapter()` directly.
 
 ### createMcpServerAdapter()
 
