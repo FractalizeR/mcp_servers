@@ -5,7 +5,11 @@ import { MockHttpClient } from '@fractalizer/mcp-infrastructure';
 import type { ServerConfig } from '#config';
 import type { ChangelogEntryWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetIssueChangelogOperation } from '#tracker_api/api_operations/issue/changelog/get-issue-changelog.operation.js';
-import { CursorCodec, CURSOR_TAGS, InvalidCursorError } from '#tracker_api/utils/index.js';
+import {
+  CursorCodec,
+  CURSOR_TAGS,
+  InvalidCursorError,
+} from '#tracker_api/utils/cursor-codec.util.js';
 
 /**
  * Хелпер: одна минимальная запись истории.

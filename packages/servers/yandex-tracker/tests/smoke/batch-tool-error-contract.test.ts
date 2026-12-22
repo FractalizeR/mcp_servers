@@ -48,7 +48,8 @@ import { ApiErrorClass } from '@fractalizer/mcp-infrastructure';
 import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { Logger } from '@fractalizer/mcp-infrastructure/logging/index.js';
 import type { YandexTrackerFacade } from '#tracker_api/facade/yandex-tracker.facade.js';
-import { successEnvelopeSchema, BatchErrorValueSchema } from '#common/schemas/index.js';
+import { successEnvelopeSchema } from '@fractalizer/mcp-core';
+import { BatchErrorValueSchema } from '#common/schemas/index.js';
 import type { z } from 'zod';
 
 import { GetCommentsTool } from '#tools/api/comments/get/index.js';

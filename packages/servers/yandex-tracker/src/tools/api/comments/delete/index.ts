@@ -1,5 +1,4 @@
 /**
- * Delete Comment Tool - экспорт всех компонентов
+ * Delete Comment Tool
  */
 export { DeleteCommentTool } from './delete-comment.tool.js';
-export { DeleteCommentParamsSchema } from './delete-comment.schema.js';

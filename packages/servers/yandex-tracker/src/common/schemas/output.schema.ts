@@ -14,17 +14,12 @@
  * чем "объект с произвольными полями" — `FilteredEntitySchema`. Это не недосмотр, а
  * точное отражение реального поведения фильтра.
  *
- * `successEnvelopeSchema`/`buildOutputSchema` САМИ здесь больше не реализуются —
- * пакет 3.1.G свёл параллельно изобретённые копии (Трекер/Вики) в
- * одну, во framework (`@fractalizer/mcp-core`). Реэкспорт ниже сохраняет прежний
- * путь импорта (`#common/schemas/index.js`) для ~50 `*.schema.ts` файлов и для
- * контрактного теста `tool-output-schema-representatives.test.ts`, который
- * волна 3.1.C зафиксировала как неприкасаемый.
+ * Общая обёртка ответа и buildOutputSchema определены в @fractalizer/mcp-core.
  */
 
 import { z } from 'zod';
 
-export { successEnvelopeSchema, buildOutputSchema } from '@fractalizer/mcp-core';
+export { buildOutputSchema } from '@fractalizer/mcp-core';
 
 /**
  * Отфильтрованная по `fields` сущность API (issue/project/queue/component/...).

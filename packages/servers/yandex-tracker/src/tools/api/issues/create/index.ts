@@ -1,5 +1,4 @@
 /**
- * Create Issue Tool - экспорт всех компонентов
+ * Create Issue Tool
  */
 export { CreateIssueTool } from './create-issue.tool.js';
-export { CreateIssueParamsSchema } from './create-issue.schema.js';

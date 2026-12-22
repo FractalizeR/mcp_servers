@@ -21,7 +21,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { createQueueRef } from '#helpers/common-fixtures.js';
 import type { Logger } from '@fractalizer/mcp-infrastructure/logging/index.js';
 import type { YandexTrackerFacade } from '#tracker_api/facade/yandex-tracker.facade.js';
-import { successEnvelopeSchema } from '#common/schemas/index.js';
+import { successEnvelopeSchema } from '@fractalizer/mcp-core';
 
 import { PingTool } from '#tools/ping.tool.js';
 import { PingOutputDataSchema } from '#tools/ping.schema.js';

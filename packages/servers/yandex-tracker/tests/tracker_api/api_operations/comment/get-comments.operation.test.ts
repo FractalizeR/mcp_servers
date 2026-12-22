@@ -6,7 +6,11 @@ import type { CommentWithUnknownFields } from '#tracker_api/entities/index.js';
 import type { GetCommentsInput } from '#tracker_api/dto/index.js';
 import type { ServerConfig } from '#config';
 import { GetCommentsOperation } from '#tracker_api/api_operations/comment/get-comments.operation.js';
-import { CursorCodec, CURSOR_TAGS, InvalidCursorError } from '#tracker_api/utils/index.js';
+import {
+  CursorCodec,
+  CURSOR_TAGS,
+  InvalidCursorError,
+} from '#tracker_api/utils/cursor-codec.util.js';
 
 /** Фабрика тестового комментария. */
 function makeComment(id: string, text = `Comment ${id}`): CommentWithUnknownFields {

@@ -3,4 +3,3 @@
  */
 
 export { GetIssueLinksTool } from './get-issue-links.tool.js';
-export { GetIssueLinksParamsSchema } from './get-issue-links.schema.js';

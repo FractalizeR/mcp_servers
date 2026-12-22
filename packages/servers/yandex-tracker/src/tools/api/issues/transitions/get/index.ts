@@ -3,4 +3,3 @@
  */
 
 export { GetIssueTransitionsTool } from './get-issue-transitions.tool.js';
-export { GetIssueTransitionsParamsSchema } from './get-issue-transitions.schema.js';

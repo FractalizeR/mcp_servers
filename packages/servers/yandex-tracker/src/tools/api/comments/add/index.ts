@@ -1,5 +1,4 @@
 /**
- * Add Comment Tool - экспорт всех компонентов
+ * Add Comment Tool
  */
 export { AddCommentTool } from './add-comment.tool.js';
-export { AddCommentParamsSchema } from './add-comment.schema.js';

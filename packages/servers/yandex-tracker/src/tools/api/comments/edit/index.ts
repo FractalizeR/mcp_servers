@@ -1,5 +1,4 @@
 /**
- * Edit Comment Tool - экспорт всех компонентов
+ * Edit Comment Tool
  */
 export { EditCommentTool } from './edit-comment.tool.js';
-export { EditCommentParamsSchema } from './edit-comment.schema.js';

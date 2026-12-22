@@ -8,7 +8,11 @@ import type { CacheManager } from '@fractalizer/mcp-infrastructure/cache/cache-m
 import type { Logger } from '@fractalizer/mcp-infrastructure/logging/logger.js';
 import type { ServerConfig } from '#config';
 import { GetIssueLinksOperation } from '#tracker_api/api_operations/link/get-issue-links.operation.js';
-import { CursorCodec, CURSOR_TAGS, InvalidCursorError } from '#tracker_api/utils/index.js';
+import {
+  CursorCodec,
+  CURSOR_TAGS,
+  InvalidCursorError,
+} from '#tracker_api/utils/cursor-codec.util.js';
 import { createLinkListFixture } from '#helpers/link.fixture.js';
 import { itemAt } from '#helpers/tool-result.helper.js';
 

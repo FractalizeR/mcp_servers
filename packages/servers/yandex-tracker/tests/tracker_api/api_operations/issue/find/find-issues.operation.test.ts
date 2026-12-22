@@ -6,7 +6,11 @@ import { MockHttpClient } from '@fractalizer/mcp-infrastructure';
 import type { IssueWithUnknownFields } from '#tracker_api/entities/index.js';
 import type { FindIssuesInputDto } from '#tracker_api/dto/index.js';
 import { FindIssuesOperation } from '#tracker_api/api_operations/issue/find/find-issues.operation.js';
-import { CursorCodec, CURSOR_TAGS, InvalidCursorError } from '#tracker_api/utils/index.js';
+import {
+  CursorCodec,
+  CURSOR_TAGS,
+  InvalidCursorError,
+} from '#tracker_api/utils/cursor-codec.util.js';
 
 describe('FindIssuesOperation (pagination)', () => {
   let operation: FindIssuesOperation;
