@@ -115,12 +115,12 @@
   },
   "devDependencies": {
     "@fractalizer/mcp-dev-client": "^2.0.0",
-    "@types/jsdom": "^21.1.7",
+    "@types/jsdom": "^30.0.0",
     "@types/mime-types": "^3.0.1",
     "ajv": "^8.20.0",
     "axios": "^1.22.0",
     "axios-mock-adapter": "^2.1.0",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.3.0",
     "tsup": "^9.0.0"
   },
   "engines": {
