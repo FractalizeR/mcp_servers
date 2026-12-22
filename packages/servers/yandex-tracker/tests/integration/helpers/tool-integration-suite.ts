@@ -39,7 +39,7 @@ import {
   sameEndpoint,
 } from './api-expectation.js';
 import type { ExpectedRequestSpec } from './api-expectation.js';
-import { successEnvelopeSchema } from '#common/schemas/index.js';
+import { successEnvelopeSchema } from '@fractalizer/mcp-core';
 
 /**
  * Сообщение `formatValidationError` (`@fractalizer/mcp-core`,

@@ -7,8 +7,6 @@ export const CreateGridParamsSchema = z.object({
   page_slug: z.string().optional().describe('Slug страницы для таблицы'),
 });
 
-export type CreateGridParams = z.infer<typeof CreateGridParamsSchema>;
-
 export const CreateGridOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,

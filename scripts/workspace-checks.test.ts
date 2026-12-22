@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkWorkspace } from './workspace-checks.js';
+
+test('кеш проверки документации пакетов учитывает общий валидатор', () => {
+  const { tasks } = JSON.parse(readFileSync('turbo.json', 'utf8')) as {
+    tasks: Record<string, { cache?: boolean; inputs?: string[] }>;
+  };
+  const docs = tasks['validate:docs'];
+  assert.ok(docs);
+  if (docs.cache !== false) {
+    assert.ok(docs.inputs?.includes('$TURBO_ROOT$/scripts/validate-docs-size.ts'));
+  }
+});
 
 function fixture(): Parameters<typeof checkWorkspace> {
   const selected =

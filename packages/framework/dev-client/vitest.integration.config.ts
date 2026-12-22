@@ -1,7 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import path from 'node:path';
-import tsconfigPaths from 'vite-tsconfig-paths';
-import { sharedConfig } from '../../../vitest.shared';
+import { sharedConfig } from '../../../vitest.shared.ts';
 
 /**
  * Отдельная конфигурация для `npm run test:integration` (DoD 8 пакета 1.1).
@@ -15,7 +14,6 @@ import { sharedConfig } from '../../../vitest.shared';
 export default mergeConfig(
   sharedConfig,
   defineConfig({
-    plugins: [tsconfigPaths()],
     test: {
       name: 'dev-client:integration',
       // `mergeConfig` конкатенирует массивы (не заменяет) — переопределение
@@ -39,8 +37,8 @@ export default mergeConfig(
     },
     resolve: {
       alias: {
-        '@fractalizer/mcp-dev-client': path.resolve(__dirname, './src'),
-        '@fractalizer/mcp-dev-client/*': path.resolve(__dirname, './src/*'),
+        '@fractalizer/mcp-dev-client': path.resolve(import.meta.dirname, './src'),
+        '@fractalizer/mcp-dev-client/*': path.resolve(import.meta.dirname, './src/*'),
       },
     },
   })

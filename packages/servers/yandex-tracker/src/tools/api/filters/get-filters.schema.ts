@@ -14,8 +14,6 @@ export const GetFiltersParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetFiltersParams = z.infer<typeof GetFiltersParamsSchema>;
-
 export const GetFiltersOutputDataSchema = z.object({
   filters: z.array(FilteredEntitySchema),
   count: z.number(),

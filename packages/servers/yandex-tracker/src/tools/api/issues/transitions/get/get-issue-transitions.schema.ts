@@ -26,11 +26,6 @@ export const GetIssueTransitionsParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type GetIssueTransitionsParams = z.infer<typeof GetIssueTransitionsParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetIssueTransitionsOutputDataSchema = z.object({

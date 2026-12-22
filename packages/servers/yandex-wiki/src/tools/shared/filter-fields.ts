@@ -23,18 +23,3 @@ export function filterFields<T>(data: T, fields: string[]): T {
 
   return ResponseFieldFilter.filter(data, fields);
 }
-
-/**
- * Filter array of objects to specified fields
- *
- * @param items - Array of objects to filter
- * @param fields - Fields to include (empty = all fields)
- * @returns Filtered array
- */
-export function filterFieldsArray<T>(items: T[], fields: string[]): T[] {
-  if (fields.length === 0) {
-    return items;
-  }
-
-  return items.map((item) => ResponseFieldFilter.filter(item, fields));
-}

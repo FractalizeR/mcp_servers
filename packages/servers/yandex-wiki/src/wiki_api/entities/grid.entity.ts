@@ -4,14 +4,7 @@ import type { WithUnknownFields } from './types.js';
  * Тип колонки
  */
 export type ColumnType =
-  | 'string'
-  | 'number'
-  | 'date'
-  | 'select'
-  | 'staff'
-  | 'checkbox'
-  | 'ticket'
-  | 'ticket_field';
+  'string' | 'number' | 'date' | 'select' | 'staff' | 'checkbox' | 'ticket' | 'ticket_field';
 
 /**
  * Формат текста

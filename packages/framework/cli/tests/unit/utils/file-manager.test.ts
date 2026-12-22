@@ -70,6 +70,15 @@ describe('FileManager', () => {
   });
 
   describe('ensureDir', () => {
+    it('передаёт ошибку файловой системы, если родительский путь занят файлом', async () => {
+      const file = path.join(tmpDir, 'file');
+      await fs.writeFile(file, 'data');
+      await expect(FileManager.ensureDir(path.join(file, 'child'))).rejects.toMatchObject({
+        code: expect.stringMatching(/^(ENOTDIR|ENOENT)$/),
+      });
+      expect(await fs.readFile(file, 'utf8')).toBe('data');
+    });
+
     it('создаёт директорию рекурсивно', async () => {
       const p = path.join(tmpDir, 'a/b/c');
       await FileManager.ensureDir(p);

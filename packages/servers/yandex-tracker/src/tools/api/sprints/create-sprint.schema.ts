@@ -42,8 +42,6 @@ export const CreateSprintParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type CreateSprintParams = z.infer<typeof CreateSprintParamsSchema>;
-
 export const CreateSprintOutputDataSchema = z.object({
   sprint: FilteredEntitySchema,
   message: z.string(),

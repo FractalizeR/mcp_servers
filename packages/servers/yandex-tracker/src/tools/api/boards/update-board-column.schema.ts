@@ -30,8 +30,6 @@ export const UpdateBoardColumnParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type UpdateBoardColumnParams = z.infer<typeof UpdateBoardColumnParamsSchema>;
-
 export const UpdateBoardColumnOutputDataSchema = z.object({
   column: FilteredEntitySchema,
 });

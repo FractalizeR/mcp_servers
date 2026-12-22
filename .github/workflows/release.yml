@@ -36,9 +36,7 @@ jobs:
           manifest-file: .release-please-manifest.json
 
   # Job 1b: барьер качества перед публикацией.
-  # Отдельным job, а не внутри publish-npm: там Node 24 (требование OIDC), и слияние
-  # переместило бы всю валидацию на другую мажорную версию рантайма. Проверки PR
-  # бегут на коммите PR, а публикуется тег — поэтому гейт нужен и здесь.
+  # Проверки PR бегут на коммите PR, а публикуется тег — проверяем и его.
   validate:
     name: Validate before publish
     needs: release
@@ -54,7 +52,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.x'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
@@ -91,17 +89,10 @@ jobs:
         with:
           ref: v${{ needs.release.outputs.new_release_version }}
 
-      - name: Setup Node.js 24 with NPM registry
-        # Node 24 ships with npm 11.x. Node 22 ships with npm 10.x which does
-        # NOT support OIDC trusted publishing — it fails with ENEEDAUTH even
-        # when ACTIONS_ID_TOKEN_REQUEST_* env vars are set (OIDC support was
-        # added in npm 11.5.1). Upgrading npm inside the runner via
-        # `npm install -g npm@latest` hits a self-update bootstrap bug
-        # (MODULE_NOT_FOUND promise-retry), so the clean solution is to use
-        # a Node version that already ships with npm 11.x.
+      - name: Setup Node.js with NPM registry
         uses: actions/setup-node@v4
         with:
-          node-version: '24.x'
+          node-version-file: .nvmrc
           cache: 'npm'
           registry-url: 'https://registry.npmjs.org'
 
@@ -240,7 +231,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22.x'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies

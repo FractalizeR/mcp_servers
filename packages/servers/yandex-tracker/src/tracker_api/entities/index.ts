@@ -10,10 +10,12 @@ export type {
   PaginationParams,
   PaginationMeta,
   PaginatedResult,
-} from './common/pagination.entity.js';
-export type { UserRef, UserRefWithUnknownFields } from './common/user-ref.entity.js';
-export type { QueueRef, QueueRefWithUnknownFields } from './common/queue-ref.entity.js';
-export type { TimestampFields } from './common/timestamp.entity.js';
+  UserRef,
+  UserRefWithUnknownFields,
+  QueueRef,
+  QueueRefWithUnknownFields,
+  TimestampFields,
+} from './common/index.js';
 
 // User
 export type { User, UserWithUnknownFields } from './user.entity.js';

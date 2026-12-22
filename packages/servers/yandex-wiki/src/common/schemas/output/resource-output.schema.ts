@@ -12,5 +12,3 @@ export const ResourceOutputSchema = z.object({
   item: z.unknown(),
   type: z.enum(['attachment', 'grid', 'sharepoint_resource']),
 });
-
-export type ResourceOutput = z.infer<typeof ResourceOutputSchema>;

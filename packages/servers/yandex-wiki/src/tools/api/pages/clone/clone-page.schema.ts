@@ -8,8 +8,6 @@ export const ClonePageParamsSchema = z.object({
   subscribe_me: z.boolean().optional().describe('Подписаться на изменения копии'),
 });
 
-export type ClonePageParams = z.infer<typeof ClonePageParamsSchema>;
-
 export const ClonePageOutputDataSchema = z.object({
   message: z.string(),
   operation_id: z.string(),

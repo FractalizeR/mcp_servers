@@ -20,8 +20,6 @@ export const UpdateGridParamsSchema = z.object({
   default_sort: z.array(SortConfigSchema).optional().describe('Сортировка по умолчанию'),
 });
 
-export type UpdateGridParams = z.infer<typeof UpdateGridParamsSchema>;
-
 export const UpdateGridOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,

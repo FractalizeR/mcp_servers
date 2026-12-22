@@ -20,8 +20,7 @@
  * уровне схем, а не замена контрактному тесту.
  */
 
-import { readFileSync } from 'node:fs';
-import { globSync } from 'glob';
+import { globSync, readFileSync } from 'node:fs';
 
 interface Violation {
   file: string;
@@ -88,7 +87,7 @@ function checkFile(path: string): Violation[] {
 }
 
 function main(): void {
-  const files = globSync(SCHEMA_GLOB, { ignore: IGNORE });
+  const files = globSync(SCHEMA_GLOB, { exclude: IGNORE });
   const violations = files.flatMap(checkFile);
 
   if (violations.length === 0) {

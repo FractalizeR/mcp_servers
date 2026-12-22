@@ -133,7 +133,7 @@ export class InteractivePrompter<TDomainConfig extends object> {
     message: string,
     choices: Array<{ name: string; value: T }>
   ): Promise<T> {
-    const { selected } = await inquirer.prompt<{ selected: T }>([
+    const { selected } = await inquirer.prompt<{ selected: string }>([
       {
         type: 'select',
         name: 'selected',
@@ -142,6 +142,8 @@ export class InteractivePrompter<TDomainConfig extends object> {
       },
     ]);
 
-    return selected;
+    const choice = choices.find(({ value }) => value === selected);
+    if (!choice) throw new Error('Выбранный вариант отсутствует в списке');
+    return choice.value;
   }
 }

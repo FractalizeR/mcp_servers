@@ -5,7 +5,11 @@ import type { Logger } from '@fractalizer/mcp-infrastructure/logging/logger.js';
 import type { QueueWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetQueuesOperation } from '#tracker_api/api_operations/queue/get-queues.operation.js';
 import { createQueueFixture, createQueueListFixture } from '#helpers/queue.fixture.js';
-import { CursorCodec, CURSOR_TAGS, InvalidCursorError } from '#tracker_api/utils/index.js';
+import {
+  CursorCodec,
+  CURSOR_TAGS,
+  InvalidCursorError,
+} from '#tracker_api/utils/cursor-codec.util.js';
 
 const NEXT_LINK = '<https://api.tracker.yandex.net/v3/queues?perPage=100&page=2>; rel="next"';
 // Seekable v3: ответ присылает И rel="next", И rel="seek" → total/totalPages сохраняются.

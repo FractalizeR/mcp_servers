@@ -105,8 +105,7 @@ export interface ConfigPromptDefinition<
 
   /** Значение по умолчанию (может быть функцией от сохраненной конфигурации) */
   default?:
-    | TDomainConfig[K]
-    | ((savedConfig?: Partial<TDomainConfig>) => TDomainConfig[K] | undefined);
+    TDomainConfig[K] | ((savedConfig?: Partial<TDomainConfig>) => TDomainConfig[K] | undefined);
 
   /** Функция валидации */
   validate?: (value: TDomainConfig[K]) => string | true;

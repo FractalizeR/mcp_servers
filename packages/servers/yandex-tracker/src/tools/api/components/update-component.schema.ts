@@ -65,11 +65,6 @@ export const UpdateComponentParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type UpdateComponentParams = z.infer<typeof UpdateComponentParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const UpdateComponentOutputDataSchema = z.object({

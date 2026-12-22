@@ -1,5 +1,1 @@
-export {
-  WikiPromptProvider,
-  SECTION_SUMMARY,
-  DOCUMENT_UPDATE_PREP,
-} from './wiki-prompt.provider.js';
+export { WikiPromptProvider } from './wiki-prompt.provider.js';

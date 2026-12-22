@@ -12,8 +12,6 @@ export const RemovePageAccessParamsSchema = z.object({
     ),
 });
 
-export type RemovePageAccessParams = z.infer<typeof RemovePageAccessParamsSchema>;
-
 export const RemovePageAccessOutputDataSchema = z.object({
   idx: z.number(),
   access_id: z.string(),

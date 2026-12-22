@@ -13,8 +13,6 @@ export const DeleteEntityParamsSchema = z.object({
   entityId: z.string().min(1, 'Entity ID не может быть пустым'),
 });
 
-export type DeleteEntityParams = z.infer<typeof DeleteEntityParamsSchema>;
-
 export const DeleteEntityOutputDataSchema = z.object({
   success: z.literal(true),
   entityType: z.enum(['goal', 'project', 'portfolio']),

@@ -5,7 +5,11 @@ import type { Logger } from '@fractalizer/mcp-infrastructure/logging/logger.js';
 import type { WorklogWithUnknownFields } from '#tracker_api/entities/index.js';
 import type { ServerConfig } from '#config';
 import { GetWorklogsOperation } from '#tracker_api/api_operations/worklog/get-worklogs.operation.js';
-import { CursorCodec, CURSOR_TAGS, InvalidCursorError } from '#tracker_api/utils/index.js';
+import {
+  CursorCodec,
+  CURSOR_TAGS,
+  InvalidCursorError,
+} from '#tracker_api/utils/cursor-codec.util.js';
 import { itemAt } from '#helpers/tool-result.helper.js';
 
 /** Фабрика записи времени для тестов. */

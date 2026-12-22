@@ -26,6 +26,12 @@
 
 ## Быстрый старт (Пользователи)
 
+Для всех пакетов и серверов нужна **Node.js 26 или новее**. До обновления
+проверь `node --version` в среде запуска сервера. Для MCPB проверь версию
+Node.js, которую предоставляет сам клиент.
+Без `engine-strict` npm может установить пакет с предупреждением даже на
+неподдерживаемой версии Node.js.
+
 ### Способ 1: MCPB Bundle (Рекомендуется для Claude Desktop)
 
 Скачай готовый `.mcpb` бандл по ссылкам выше и установи его напрямую в Claude Desktop.
@@ -88,13 +94,10 @@ packages/
 
 **Граф зависимостей:**
 ```
-infrastructure (0 зависимостей)
-    ↓
-cli (зависит от infrastructure)
-    ↓
-core (зависит от infrastructure)
-    ↓
-yandex-tracker (зависит от всех framework пакетов)
+core → infrastructure
+dev-client → cli
+yandex-tracker, yandex-wiki → infrastructure, cli, core
+devDependencies обоих серверов → dev-client
 ```
 
 **Подробности:** [ARCHITECTURE.md](./ARCHITECTURE.md)
@@ -104,6 +107,9 @@ yandex-tracker (зависит от всех framework пакетов)
 ## Разработка
 
 ### Для контрибьюторов
+
+Для разработки и CI используй Node.js 26 LTS (см. [`.nvmrc`](.nvmrc)).
+Запускай задачи через npm: ключи кеша Turbo учитывают версии Node.js и npm.
 
 ```bash
 # Клонируй и настрой
@@ -248,24 +254,10 @@ npm run knip              # Найти неиспользуемые файлы/�
 
 ## Публикация
 
-**Framework пакеты** (`@fractalizer/mcp-*`) публикуются в npm registry.
-**Серверные пакеты** (`@fractalizer/mcp-server-*`) публикуются в npm registry.
-
-**Управление версиями:**
-- Используется [Changesets](https://github.com/changesets/changesets)
-- Автоматизировано через GitHub Actions при merge в main
-
-**Ручная публикация (при необходимости):**
-```bash
-# Создать changeset
-npx changeset add
-
-# Обновить версии
-npx changeset version
-
-# Опубликовать (из main ветки)
-npm publish --workspaces
-```
+[Release Please](release-please-config.json) обновляет релизный PR в `main`.
+После его слияния [GitHub Actions](.github/workflows/release.yml) проверяет
+релизный тег и публикует публичные пакеты в npm. `@fractalizer/mcp-dev-client`
+остаётся приватным.
 
 ---
 

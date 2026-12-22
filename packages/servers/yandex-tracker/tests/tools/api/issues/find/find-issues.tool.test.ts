@@ -12,7 +12,7 @@ import { buildToolName } from '@fractalizer/mcp-core';
 import { MCP_TOOL_PREFIX } from '#constants';
 import { STANDARD_ISSUE_FIELDS } from '#helpers/test-fields.js';
 import type { PaginatedResult, PaginationMeta } from '#tracker_api/entities/common/index.js';
-import { successEnvelopeSchema } from '#common/schemas/index.js';
+import { successEnvelopeSchema } from '@fractalizer/mcp-core';
 import { FindIssuesOutputDataSchema } from '#tools/api/issues/find/find-issues.schema.js';
 import { getTextContent } from '#helpers/tool-result.helper.js';
 

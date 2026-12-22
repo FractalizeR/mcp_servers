@@ -49,11 +49,6 @@ export const UpdateWorklogParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type UpdateWorklogParams = z.infer<typeof UpdateWorklogParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  *
  * ВНИМАНИЕ: ключ отфильтрованной записи здесь называется `data` (а не

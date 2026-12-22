@@ -25,11 +25,6 @@ export const GetBoardsParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type GetBoardsParams = z.infer<typeof GetBoardsParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetBoardsOutputDataSchema = z.object({

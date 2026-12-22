@@ -10,8 +10,6 @@ export const GetPrioritiesParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetPrioritiesParams = z.infer<typeof GetPrioritiesParamsSchema>;
-
 export const GetPrioritiesOutputDataSchema = z.object({
   priorities: z.array(FilteredEntitySchema),
   count: z.number(),

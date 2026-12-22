@@ -21,11 +21,6 @@ export const DeleteWorklogParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type DeleteWorklogParams = z.infer<typeof DeleteWorklogParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const DeleteWorklogOutputDataSchema = z.object({

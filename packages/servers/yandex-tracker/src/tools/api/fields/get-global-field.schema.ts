@@ -13,8 +13,6 @@ export const GetGlobalFieldParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetGlobalFieldParams = z.infer<typeof GetGlobalFieldParamsSchema>;
-
 export const GetGlobalFieldOutputDataSchema = z.object({
   globalField: FilteredEntitySchema,
 });

@@ -64,11 +64,6 @@ export const GetWorklogsParamsSchema = z
   });
 
 /**
- * Вывод типа из схемы
- */
-export type GetWorklogsParams = z.infer<typeof GetWorklogsParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetWorklogsOutputDataSchema = makeBatchResultSchema(

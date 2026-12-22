@@ -13,7 +13,7 @@ stages:
   - publish
 
 variables:
-  NODE_VERSION: "22"
+  NODE_VERSION: "26"
 
 # Общий шаблон для Node.js jobs
 .node_template: &node_template

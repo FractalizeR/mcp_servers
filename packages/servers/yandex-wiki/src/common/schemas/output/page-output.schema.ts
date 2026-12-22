@@ -40,5 +40,3 @@ export const PageOutputSchema = z.object({
   breadcrumbs: z.array(BreadcrumbOutputSchema).optional(),
   content: z.unknown().optional(),
 });
-
-export type PageOutput = z.infer<typeof PageOutputSchema>;

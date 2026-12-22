@@ -8,10 +8,6 @@
  * - Оценить количество токенов (symbols / 4)
  * - Вывести статистику по категориям и приоритетам
  * - Сравнить с короткими metadata descriptions
- *
- * Отличие от measure-tools-size.ts:
- * - measure-tools-size.ts измеряет METADATA.description (короткие для discovery)
- * - этот скрипт измеряет ToolDefinition.description (полные для MCP)
  */
 
 import { TOOL_CLASSES } from '../src/composition-root/definitions/tool-definitions.js';

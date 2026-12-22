@@ -116,14 +116,14 @@ export async function checkAll(args: string[]): Promise<void> {
       const path = `${group}/${dir.name}`;
       if (!existsSync(join(path, 'package.json')) && !existsSync(join(path, 'src'))) continue;
       const { scripts } = readJson<Pick<Workspace, 'scripts'>>(join(path, 'package.json'));
-      const { vitestConfig } = await resolveConfig({
+      const config = await resolveConfig({
         root: resolve(path),
         coverage: { enabled: true },
       });
       const pkg = {
         path,
         scripts,
-        config: { test: { coverage: vitestConfig.coverage } },
+        config: { test: config.test },
         hasScripts: existsSync(join(path, 'scripts')),
         hasMatrix: existsSync(join(path, 'tests/COVERAGE_MATRIX.md')),
         hasGenerator: existsSync(join(path, 'scripts/build-coverage-matrix.ts')),

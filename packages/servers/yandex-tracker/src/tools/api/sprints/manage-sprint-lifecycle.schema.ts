@@ -58,8 +58,6 @@ export const ManageSprintLifecycleParamsSchema = z
     path: ['version'],
   });
 
-export type ManageSprintLifecycleParams = z.infer<typeof ManageSprintLifecycleParamsSchema>;
-
 export const ManageSprintLifecycleOutputDataSchema = z.object({
   sprintId: z.string(),
   action: z.enum(['start', 'archive', 'delete']),

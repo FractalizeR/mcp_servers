@@ -2,6 +2,7 @@
  * Configuration loader for Yandex Wiki server
  */
 
+import { ConfigValidationError } from './config-validation.error.js';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
@@ -228,7 +229,7 @@ function validateOrgIds(
   const hasCloudOrgId = cloudOrgId && cloudOrgId.trim() !== '';
 
   if (!hasOrgId && !hasCloudOrgId) {
-    throw new Error(
+    throw new ConfigValidationError(
       'Необходимо указать ID организации. ' +
         'Используйте YANDEX_ORG_ID (для Яндекс 360 для бизнеса) ' +
         'или YANDEX_CLOUD_ORG_ID (для Yandex Cloud Organization).'
@@ -236,7 +237,7 @@ function validateOrgIds(
   }
 
   if (hasOrgId && hasCloudOrgId) {
-    throw new Error(
+    throw new ConfigValidationError(
       'Нельзя использовать YANDEX_ORG_ID и YANDEX_CLOUD_ORG_ID одновременно. ' +
         'Укажите только один из них.'
     );
@@ -258,7 +259,7 @@ export function loadConfig(): ServerConfig {
   const token = process.env[ENV_VAR_NAMES.YANDEX_WIKI_TOKEN];
 
   if (!token || token.trim() === '') {
-    throw new Error(
+    throw new ConfigValidationError(
       `${ENV_VAR_NAMES.YANDEX_WIKI_TOKEN} не установлен. ` +
         'Получите OAuth токен в настройках Яндекс и добавьте в конфигурацию.'
     );

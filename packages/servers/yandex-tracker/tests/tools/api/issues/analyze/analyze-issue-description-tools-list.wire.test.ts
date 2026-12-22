@@ -185,8 +185,7 @@ describe('_meta.ui.resourceUri присутствует in-process И доезж
 
     expect(found).toBeDefined();
     const meta = found?.['_meta'] as
-      | { ui?: { resourceUri?: string; visibility?: string[] } }
-      | undefined;
+      { ui?: { resourceUri?: string; visibility?: string[] } } | undefined;
     expect(meta?.ui?.resourceUri).toBe(ISSUE_DESCRIPTION_EDITOR_URI);
     expect(meta?.ui?.visibility).toEqual(['model', 'app']);
   });

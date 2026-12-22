@@ -11,8 +11,6 @@ export const GetPageByIdParamsSchema = z.object({
   revision_id: z.number().int().optional().describe('ID конкретной ревизии страницы'),
 });
 
-export type GetPageByIdParams = z.infer<typeof GetPageByIdParamsSchema>;
-
 export const GetPageByIdOutputDataSchema = z.object({
   page: PageOutputSchema,
 });

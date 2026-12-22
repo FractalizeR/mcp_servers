@@ -13,11 +13,6 @@ import { buildOutputSchema } from '#common/schemas/index.js';
 export const PingParamsSchema = z.object({});
 
 /**
- * Тип параметров из схемы
- */
-export type PingParams = z.infer<typeof PingParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const PingOutputDataSchema = z.object({

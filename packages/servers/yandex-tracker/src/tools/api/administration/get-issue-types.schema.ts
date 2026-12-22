@@ -10,8 +10,6 @@ export const GetIssueTypesParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetIssueTypesParams = z.infer<typeof GetIssueTypesParamsSchema>;
-
 export const GetIssueTypesOutputDataSchema = z.object({
   issueTypes: z.array(FilteredEntitySchema),
   count: z.number(),

@@ -20,19 +20,10 @@ export default defineConfig([
     outDir: 'dist/cli/bin',
     format: ['esm'],
     platform: 'node',
-    target: 'node18',
+    target: 'node26',
     sourcemap: true,
     bundle: true,
     shims: true,
-    external: [
-      // CLI зависимости должны быть установлены как npm пакеты
-      '@modelcontextprotocol/server',
-      'axios',
-      'inversify',
-      'pino',
-      'chalk',
-      'commander',
-      'inquirer',
-    ],
+    external: ['@fractalizer/mcp-cli', 'commander'],
   },
 ]);

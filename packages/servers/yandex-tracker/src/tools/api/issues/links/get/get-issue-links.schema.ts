@@ -63,11 +63,6 @@ export const GetIssueLinksParamsSchema = z
   });
 
 /**
- * Вывод типа из схемы
- */
-export type GetIssueLinksParams = z.infer<typeof GetIssueLinksParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetIssueLinksOutputDataSchema = z.object({

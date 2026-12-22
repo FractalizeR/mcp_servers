@@ -6,9 +6,9 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ToolRegistry, type ToolConstructor } from '../src/tool-registry/index.js';
+import { bindToolClasses, ToolRegistry, type ToolConstructor } from '../src/tool-registry/index.js';
 import { BaseTool } from '../src/tools/base/base-tool.js';
-import type { Container } from 'inversify';
+import { Container } from 'inversify';
 import type { Logger, ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
 import {
   ToolCategory,
@@ -174,6 +174,49 @@ describe('ToolRegistry - Contract Tests', () => {
     } as unknown as Container;
 
     toolInstances = new Map(); // Не нужен больше
+  });
+
+  describe('bindToolClasses', () => {
+    it('проверяет весь список до первой привязки', () => {
+      const bind = vi.fn();
+      const create = vi.fn();
+      const unnamed = class extends MockTool {};
+      Object.defineProperty(unnamed, 'name', { value: '' });
+      expect(() => bindToolClasses([MockTool, unnamed], bind, create)).toThrow(/name/);
+      expect(() =>
+        Reflect.apply(bindToolClasses, undefined, [[MockTool, 1], bind, create])
+      ).toThrow(/constructor/);
+      const arrow = () => new MockTool('invalid', mockLogger);
+      expect(() =>
+        Reflect.apply(bindToolClasses, undefined, [[MockTool, arrow], bind, create])
+      ).toThrow(/constructor/);
+      const sparse = new Array<typeof MockTool>(2);
+      sparse[0] = MockTool;
+      expect(() => bindToolClasses(sparse, bind, create)).toThrow(/constructor/);
+      expect(bind).not.toHaveBeenCalled();
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('передаёт ошибку привязки и поддерживает ленивую сборку в новом контейнере', () => {
+      const classes = [MockTool, CriticalMockTool];
+      const create = vi.fn((Tool: typeof MockTool) => new Tool(Tool.name, mockLogger));
+      const broken = vi.fn((key: symbol) => {
+        if (key === Symbol.for(CriticalMockTool.name)) throw new Error('bind failed');
+      });
+      expect(() => bindToolClasses(classes, broken, create)).toThrow('bind failed');
+      expect(broken).toHaveBeenCalledTimes(2);
+      const container = new Container({ defaultScope: 'Singleton' });
+      bindToolClasses(
+        classes,
+        (key, factory) => container.bind(key).toDynamicValue(factory),
+        create
+      );
+      const registry = new ToolRegistry(container, mockLogger, classes);
+      expect(create).not.toHaveBeenCalled();
+      expect(registry.getAllTools()).toHaveLength(2);
+      expect(registry.getTool(MockTool.name)).toBe(container.get(Symbol.for(MockTool.name)));
+      expect(create).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('Инвариант 1: Регистрация инструментов', () => {
@@ -377,6 +420,55 @@ describe('ToolRegistry - Contract Tests', () => {
   });
 
   describe('Инвариант 8: Lazy initialization', () => {
+    it.each(['factory', 'definition'])('повторяет полную сборку после сбоя %s', async (failure) => {
+      const container = new Container({ defaultScope: 'Singleton' });
+      const first = vi.fn(() => new MockTool('first', mockLogger));
+      const tool = new CriticalMockTool('second', mockLogger);
+      const second = vi.fn(() => tool);
+      const fail = (): never => {
+        throw new Error('registration failed');
+      };
+      if (failure === 'factory') second.mockImplementationOnce(fail);
+      else vi.spyOn(tool, 'getDefinition').mockImplementationOnce(fail);
+      container.bind(Symbol.for(MockTool.name)).toDynamicValue(first);
+      container.bind(Symbol.for(CriticalMockTool.name)).toDynamicValue(second);
+      const registry = new ToolRegistry(container, mockLogger, [MockTool, CriticalMockTool]);
+
+      expect(() => registry.getVisibleDefinitions()).toThrow('registration failed');
+      expect((await registry.execute('second', {})).isError).toBe(false);
+      expect(registry.getVisibleDefinitions().map((t) => t.name)).toEqual(['second', 'first']);
+      expect(first).toHaveBeenCalledOnce();
+      expect(second).toHaveBeenCalledTimes(failure === 'factory' ? 2 : 1);
+    });
+
+    it('не отдаёт частичный список и не выполняет первый инструмент при постоянном сбое', async () => {
+      const container = new Container();
+      const tool = new MockTool('first', mockLogger);
+      const execute = vi.spyOn(tool, 'execute');
+      container.bind(Symbol.for(MockTool.name)).toConstantValue(tool);
+      container.bind(Symbol.for(CriticalMockTool.name)).toDynamicValue(() => {
+        throw new Error('offline');
+      });
+      const registry = new ToolRegistry(container, mockLogger, [MockTool, CriticalMockTool]);
+      await expect(registry.execute('first', {})).rejects.toThrow('offline');
+      expect(() => registry.getVisibleDefinitions()).toThrow('offline');
+      await expect(registry.execute('first', {})).rejects.toThrow('offline');
+      expect(execute).not.toHaveBeenCalled();
+    });
+
+    it('отклоняет рекурсивное чтение и разрешает следующую попытку', () => {
+      const container = new Container();
+      const registry = new ToolRegistry(container, mockLogger, [MockTool]);
+      let recursive = true;
+      container.bind(Symbol.for(MockTool.name)).toDynamicValue(() => {
+        if (recursive) registry.getAllTools();
+        return new MockTool('ready', mockLogger);
+      });
+      expect(() => registry.getAllTools()).toThrow(/ToolRegistry/);
+      recursive = false;
+      expect(registry.getTool('ready')).toBeDefined();
+    });
+
     it('tools не инициализированы при создании registry', () => {
       new ToolRegistry(mockContainer, mockLogger, [MockTool as unknown as ToolConstructor]);
 

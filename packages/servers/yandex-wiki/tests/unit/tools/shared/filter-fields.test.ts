@@ -1,6 +1,6 @@
 // tests/unit/tools/shared/filter-fields.test.ts
 import { describe, it, expect } from 'vitest';
-import { filterFields, filterFieldsArray } from '../../../../src/tools/shared/filter-fields.js';
+import { filterFields } from '../../../../src/tools/shared/filter-fields.js';
 
 describe('filterFields', () => {
   it('должен вернуть все поля при пустом массиве fields', () => {
@@ -39,14 +39,14 @@ describe('filterFields', () => {
   });
 });
 
-describe('filterFieldsArray', () => {
+describe('filterFields для массивов', () => {
   it('должен вернуть весь массив при пустом массиве fields', () => {
     const items = [
       { id: 1, name: 'Test 1' },
       { id: 2, name: 'Test 2' },
     ];
 
-    const result = filterFieldsArray(items, []);
+    const result = filterFields(items, []);
 
     expect(result).toEqual(items);
   });
@@ -57,7 +57,7 @@ describe('filterFieldsArray', () => {
       { id: 2, name: 'Test 2', description: 'Desc 2' },
     ];
 
-    const result = filterFieldsArray(items, ['id', 'name']);
+    const result = filterFields(items, ['id', 'name']);
 
     expect(result).toHaveLength(2);
     expect(result[0]).toHaveProperty('id');
@@ -69,7 +69,7 @@ describe('filterFieldsArray', () => {
   });
 
   it('должен работать с пустым массивом', () => {
-    const result = filterFieldsArray([], ['id', 'name']);
+    const result = filterFields([], ['id', 'name']);
 
     expect(result).toEqual([]);
   });

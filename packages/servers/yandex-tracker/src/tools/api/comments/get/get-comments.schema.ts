@@ -79,11 +79,6 @@ export const GetCommentsParamsSchema = z
   });
 
 /**
- * Вывод типа из схемы
- */
-export type GetCommentsParams = z.infer<typeof GetCommentsParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetCommentsOutputDataSchema = makeBatchResultSchema(

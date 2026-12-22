@@ -24,8 +24,6 @@ export const CreateBoardColumnParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type CreateBoardColumnParams = z.infer<typeof CreateBoardColumnParamsSchema>;
-
 export const CreateBoardColumnOutputDataSchema = z.object({
   column: FilteredEntitySchema,
   message: z.string(),

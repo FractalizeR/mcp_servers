@@ -32,8 +32,6 @@ export const AddPageAccessParamsSchema = z.object({
     .describe('Наследование доступа дочерними страницами'),
 });
 
-export type AddPageAccessParams = z.infer<typeof AddPageAccessParamsSchema>;
-
 export const AddPageAccessOutputDataSchema = z.object({
   idx: z.number(),
   access: PageAccessOutputSchema,

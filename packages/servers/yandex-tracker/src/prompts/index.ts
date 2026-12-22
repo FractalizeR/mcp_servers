@@ -17,7 +17,3 @@ export function createTrackerPromptRegistry(): PromptRegistry {
   registry.register(new TrackerPromptProvider());
   return registry;
 }
-
-export { TrackerPromptProvider } from './tracker-prompt-provider.js';
-export type { TrackerPromptDefinition } from './tracker-prompt.types.js';
-export { requireArgs } from './tracker-prompt.types.js';

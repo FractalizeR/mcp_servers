@@ -17,8 +17,6 @@ export const UpdatePageAccessParamsSchema = z.object({
     ),
 });
 
-export type UpdatePageAccessParams = z.infer<typeof UpdatePageAccessParamsSchema>;
-
 export const UpdatePageAccessOutputDataSchema = z.object({
   idx: z.number(),
   access: PageAccessOutputSchema,

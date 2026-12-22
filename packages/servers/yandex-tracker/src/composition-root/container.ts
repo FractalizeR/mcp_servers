@@ -23,7 +23,7 @@ import { InMemoryCacheManager } from '@fractalizer/mcp-infrastructure';
 import { YandexTrackerFacade } from '#tracker_api/facade/yandex-tracker.facade.js';
 
 // Tool Registry
-import { ToolRegistry, ConfiguredToolAccessPolicy } from '@fractalizer/mcp-core';
+import { bindToolClasses, ToolRegistry, ConfiguredToolAccessPolicy } from '@fractalizer/mcp-core';
 import { createLiveScopeGuardFromEnv } from '#live_scope';
 
 // Resource Registry (пакет 5.1.C.tracker) — provider'ы issue/queue/project
@@ -203,35 +203,15 @@ function bindFacade(container: Container): void {
  * - Проверяет, что класс является функцией-конструктором
  */
 function bindTools(container: Container): void {
-  for (const ToolClass of TOOL_CLASSES) {
-    // Validate tool class - check type first
-    if (typeof ToolClass !== 'function') {
-      throw new Error(
-        '[DI Validation Error] Tool must be a constructor function. ' +
-          `Received: ${typeof ToolClass}`
-      );
-    }
-
-    // Now safe to access .name
-    const className = ToolClass.name;
-    if (!className) {
-      throw new Error(
-        '[DI Validation Error] Tool class must have a name. ' +
-          'Ensure the class is properly defined and not minified.'
-      );
-    }
-
-    const symbol = Symbol.for(className);
-
-    container.bind(symbol).toDynamicValue(() => {
-      const facade = container.get<YandexTrackerFacade>(TYPES.YandexTrackerFacade);
-      const loggerInstance = container.get<Logger>(TYPES.Logger);
-      return new (ToolClass as new (facade: YandexTrackerFacade, logger: Logger) => unknown)(
-        facade,
-        loggerInstance
-      );
-    });
-  }
+  bindToolClasses(
+    TOOL_CLASSES,
+    (key, factory) => container.bind(key).toDynamicValue(factory),
+    (Tool) =>
+      new Tool(
+        container.get<YandexTrackerFacade>(TYPES.YandexTrackerFacade),
+        container.get<Logger>(TYPES.Logger)
+      )
+  );
 }
 
 /**
@@ -246,8 +226,7 @@ function bindToolRegistry(container: Container, config: ServerConfig): void {
   container.bind<ToolRegistry>(TYPES.ToolRegistry).toDynamicValue(() => {
     const loggerInstance = container.get<Logger>(TYPES.Logger);
     const accessPolicy = new ConfiguredToolAccessPolicy(config.disabledToolGroups);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return new ToolRegistry(container, loggerInstance, TOOL_CLASSES as any, accessPolicy);
+    return new ToolRegistry(container, loggerInstance, TOOL_CLASSES, accessPolicy);
   });
 }
 

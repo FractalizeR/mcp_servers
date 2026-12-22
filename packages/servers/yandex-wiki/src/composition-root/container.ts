@@ -21,6 +21,7 @@ import { YandexWikiFacade } from '#wiki_api/facade/yandex-wiki.facade.js';
 
 // Tool Registry
 import {
+  bindToolClasses,
   ToolRegistry,
   ConfiguredToolAccessPolicy,
   ResourceRegistry,
@@ -154,30 +155,15 @@ function bindFacade(container: Container): void {
  * Регистрация Tools
  */
 function bindTools(container: Container): void {
-  for (const ToolClass of TOOL_CLASSES) {
-    if (typeof ToolClass !== 'function') {
-      throw new Error(
-        '[DI Validation Error] Tool must be a constructor function. ' +
-          `Received: ${typeof ToolClass}`
-      );
-    }
-
-    const className = ToolClass.name;
-    if (!className) {
-      throw new Error('[DI Validation Error] Tool class must have a name.');
-    }
-
-    const symbol = Symbol.for(className);
-
-    container.bind(symbol).toDynamicValue(() => {
-      const facade = container.get<YandexWikiFacade>(TYPES.YandexWikiFacade);
-      const loggerInstance = container.get<Logger>(TYPES.Logger);
-      return new (ToolClass as new (facade: YandexWikiFacade, logger: Logger) => unknown)(
-        facade,
-        loggerInstance
-      );
-    });
-  }
+  bindToolClasses(
+    TOOL_CLASSES,
+    (key, factory) => container.bind(key).toDynamicValue(factory),
+    (Tool) =>
+      new Tool(
+        container.get<YandexWikiFacade>(TYPES.YandexWikiFacade),
+        container.get<Logger>(TYPES.Logger)
+      )
+  );
 }
 
 /**
@@ -192,8 +178,7 @@ function bindToolRegistry(container: Container, config: ServerConfig): void {
   container.bind<ToolRegistry>(TYPES.ToolRegistry).toDynamicValue(() => {
     const loggerInstance = container.get<Logger>(TYPES.Logger);
     const accessPolicy = new ConfiguredToolAccessPolicy(config.disabledToolGroups);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return new ToolRegistry(container, loggerInstance, TOOL_CLASSES as any, accessPolicy);
+    return new ToolRegistry(container, loggerInstance, TOOL_CLASSES, accessPolicy);
   });
 }
 

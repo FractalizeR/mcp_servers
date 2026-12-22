@@ -16,11 +16,6 @@ export const IssueUrlParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type IssueUrlParams = z.infer<typeof IssueUrlParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const IssueUrlOutputDataSchema = z.object({

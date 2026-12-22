@@ -28,8 +28,6 @@ export const AnalyzeIssueDescriptionParamsSchema = z
       'или сам виджет через postMessage, если хост поддерживает MCP Apps).'
   );
 
-export type AnalyzeIssueDescriptionParams = z.infer<typeof AnalyzeIssueDescriptionParamsSchema>;
-
 /**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`).
  */

@@ -544,7 +544,7 @@ npm run mcp:disconnect      # Отключить / npm run mcp:status — ста
 ## Совместимость
 
 - **Платформы:** macOS, Linux, Windows
-- **Node.js:** >= 22.0.0
+- **Node.js:** >= 26.0.0
 - **MCP клиенты:** Claude Desktop >= 0.10.0
 - **Яндекс.Трекер API:** v3
 

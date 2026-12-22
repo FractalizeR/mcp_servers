@@ -38,8 +38,6 @@ export const UpdateGlobalFieldParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type UpdateGlobalFieldParams = z.infer<typeof UpdateGlobalFieldParamsSchema>;
-
 export const UpdateGlobalFieldOutputDataSchema = z.object({
   globalField: FilteredEntitySchema,
 });

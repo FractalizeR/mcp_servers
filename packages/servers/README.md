@@ -172,7 +172,7 @@ npm run build --workspace=@mcp-server/{server-name}
 
 - **Выходной файл:** `dist/{server-name}.bundle.js`
 - **Формат:** ESM
-- **Платформа:** Node.js 18+
+- **Платформа:** Node.js 26+
 - **Shebang:** автоматически добавляется (`#!/usr/bin/env node`)
 
 ### External зависимости

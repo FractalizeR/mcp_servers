@@ -49,9 +49,3 @@ export const IssueKeysSchema = z
   .array(IssueKeySchema)
   .min(1, 'Необходимо указать хотя бы один ключ задачи')
   .describe('Массив ключей задач');
-
-/**
- * Вывод типа из схемы
- */
-export type IssueKey = z.infer<typeof IssueKeySchema>;
-export type IssueKeys = z.infer<typeof IssueKeysSchema>;

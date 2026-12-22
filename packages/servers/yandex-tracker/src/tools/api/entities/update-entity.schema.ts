@@ -39,8 +39,6 @@ export const UpdateEntityParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type UpdateEntityParams = z.infer<typeof UpdateEntityParamsSchema>;
-
 export const UpdateEntityOutputDataSchema = z.object({
   entity: FilteredEntitySchema,
 });

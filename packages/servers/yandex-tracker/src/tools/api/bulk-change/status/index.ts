@@ -3,7 +3,3 @@
  */
 
 export { GetBulkChangeStatusTool } from './get-bulk-change-status.tool.js';
-export {
-  GetBulkChangeStatusParamsSchema,
-  type GetBulkChangeStatusParams,
-} from './get-bulk-change-status.schema.js';

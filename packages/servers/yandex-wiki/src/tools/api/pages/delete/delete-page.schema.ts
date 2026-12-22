@@ -13,8 +13,6 @@ export const DeletePageParamsSchema = z.object({
     .describe('Рекурсивное удаление дочерних страниц (default: false)'),
 });
 
-export type DeletePageParams = z.infer<typeof DeletePageParamsSchema>;
-
 export const DeletePageOutputDataSchema = z.object({
   message: z.string(),
   recovery_token: z.string(),

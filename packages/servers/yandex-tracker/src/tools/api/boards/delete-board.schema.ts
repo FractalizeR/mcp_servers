@@ -14,11 +14,6 @@ export const DeleteBoardParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type DeleteBoardParams = z.infer<typeof DeleteBoardParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const DeleteBoardOutputDataSchema = z.object({

@@ -87,5 +87,3 @@ export const GridOutputSchema = z.object({
   attributes: GridAttributesOutputSchema.optional(),
   template_id: z.string().optional(),
 });
-
-export type GridOutput = z.infer<typeof GridOutputSchema>;

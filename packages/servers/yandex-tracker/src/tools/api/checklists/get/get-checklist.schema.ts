@@ -73,11 +73,6 @@ export const GetChecklistParamsSchema = z
   });
 
 /**
- * Вывод типа из схемы
- */
-export type GetChecklistParams = z.infer<typeof GetChecklistParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetChecklistOutputDataSchema = makeBatchResultSchema(

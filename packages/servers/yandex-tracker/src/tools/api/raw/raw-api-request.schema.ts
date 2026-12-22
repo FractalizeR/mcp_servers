@@ -27,11 +27,6 @@ export const RawApiRequestParamsSchema = createRawApiRequestSchema({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type RawApiRequestParams = z.infer<typeof RawApiRequestParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  *
  * Форма зеркалирует `BaseRawApiRequestTool.execute()` (framework,

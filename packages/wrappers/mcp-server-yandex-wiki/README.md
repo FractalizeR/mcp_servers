@@ -4,6 +4,8 @@ This is a convenience wrapper for [`@fractalizer/mcp-server-yandex-wiki`](https:
 
 ## Installation
 
+Requires Node.js 26 or newer.
+
 ```bash
 npm install -g mcp-server-yandex-wiki
 # or

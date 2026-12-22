@@ -39,11 +39,6 @@ export const GetAttachmentsParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type GetAttachmentsParams = z.infer<typeof GetAttachmentsParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetAttachmentsOutputDataSchema = z.object({

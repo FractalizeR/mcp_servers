@@ -93,7 +93,7 @@
       "win32"
     ],
     "runtimes": {
-      "node": ">=22.0.0"
+      "node": ">=26.0.0"
     }
   },
   "privacy_policies": [

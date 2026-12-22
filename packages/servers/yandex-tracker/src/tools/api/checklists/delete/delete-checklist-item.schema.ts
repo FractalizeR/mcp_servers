@@ -42,11 +42,6 @@ export const DeleteChecklistItemParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type DeleteChecklistItemParams = z.infer<typeof DeleteChecklistItemParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const DeleteChecklistItemOutputDataSchema = z.object({

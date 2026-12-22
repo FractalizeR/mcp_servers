@@ -22,5 +22,3 @@ export const GetCommentsParamsSchema = z.object({
     .describe('Фильтр по статусу решения комментария'),
   responseMode: collectionResponseModeParamSchema({ itemsNoun: 'комментариев' }),
 });
-
-export type GetCommentsParams = z.infer<typeof GetCommentsParamsSchema>;

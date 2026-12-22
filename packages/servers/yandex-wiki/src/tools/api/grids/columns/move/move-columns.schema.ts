@@ -19,8 +19,6 @@ export const MoveColumnsParamsSchema = z.object({
   columns_count: z.number().int().min(1).optional().describe('Количество колонок для перемещения'),
 });
 
-export type MoveColumnsParams = z.infer<typeof MoveColumnsParamsSchema>;
-
 export const MoveColumnsOutputDataSchema = z.object({
   message: z.string(),
   grid: GridOutputSchema,

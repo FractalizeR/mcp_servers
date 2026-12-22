@@ -55,8 +55,7 @@ describe('IssueDescriptionEditorResourceProvider', () => {
   it('readResource() по фиксированному URI возвращает HTML-бандл', async () => {
     const provider = new IssueDescriptionEditorResourceProvider(TOOL_NAMES);
     const contents = (await provider.readResource(ISSUE_DESCRIPTION_EDITOR_URI)) as
-      | UiCspContent[]
-      | undefined;
+      UiCspContent[] | undefined;
 
     expect(contents).toHaveLength(1);
     const [content] = contents ?? [];
@@ -80,8 +79,7 @@ describe('IssueDescriptionEditorResourceProvider', () => {
   it('DoD: _meta.ui.csp объявлен и не разрешает НИ ОДНОГО внешнего origin', async () => {
     const provider = new IssueDescriptionEditorResourceProvider(TOOL_NAMES);
     const contents = (await provider.readResource(ISSUE_DESCRIPTION_EDITOR_URI)) as
-      | UiCspContent[]
-      | undefined;
+      UiCspContent[] | undefined;
     const csp = contents?.[0]?._meta?.ui?.csp;
 
     expect(csp).toBeDefined();

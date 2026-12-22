@@ -11,12 +11,8 @@ export const PageDescendantOutputSchema = z.object({
   slug: z.string(),
 });
 
-export type PageDescendantOutput = z.infer<typeof PageDescendantOutputSchema>;
-
 /** Поле `summary` результата yw_get_descendants(_by_id) — пагинация. */
 export const DescendantsSummarySchema = z.object({
   next_cursor: z.string().optional(),
   prev_cursor: z.string().optional(),
 });
-
-export type DescendantsSummary = z.infer<typeof DescendantsSummarySchema>;

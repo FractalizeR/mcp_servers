@@ -29,5 +29,3 @@ export const KeyResultItemInputSchema = z.object({
   /** Признак завершения — для type='binary' (опционально) */
   achieved: z.boolean().optional(),
 });
-
-export type KeyResultItemInput = z.infer<typeof KeyResultItemInputSchema>;

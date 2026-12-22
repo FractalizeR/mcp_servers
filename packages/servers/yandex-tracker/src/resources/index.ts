@@ -29,17 +29,4 @@ export function createTrackerResourceRegistry(
   return registry;
 }
 
-export { IssueResourceProvider } from './issue-resource-provider.js';
-export { QueueResourceProvider } from './queue-resource-provider.js';
-export { IssueDescriptionEditorResourceProvider } from './issue-description-editor-resource-provider.js';
-export { ISSUE_DESCRIPTION_EDITOR_URI } from './apps-ui-uri.js';
-export { buildIssueDescriptionEditorHtml } from './issue-description-editor.widget.js';
 export type { IssueDescriptionEditorToolNames } from './issue-description-editor.widget.js';
-export {
-  buildIssueResourceUri,
-  parseIssueResourceUri,
-  buildQueueResourceUri,
-  parseQueueResourceUri,
-  ISSUE_URI_TEMPLATE,
-  QUEUE_URI_TEMPLATE,
-} from './tracker-resource-uri.js';

@@ -55,11 +55,6 @@ export const AddChecklistItemParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type AddChecklistItemParams = z.infer<typeof AddChecklistItemParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const AddChecklistItemOutputDataSchema = makeBatchResultSchema(

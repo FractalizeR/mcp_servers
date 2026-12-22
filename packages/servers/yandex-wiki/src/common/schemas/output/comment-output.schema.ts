@@ -39,12 +39,8 @@ export const CommentOutputSchema = z.object({
   thread_info: CommentThreadInfoOutputSchema.optional(),
 });
 
-export type CommentOutput = z.infer<typeof CommentOutputSchema>;
-
 /** Поле `summary` результата yw_get_comments/yw_get_comment_thread — пагинация. */
 export const CommentsSummarySchema = z.object({
   next_cursor: z.string().optional(),
   prev_cursor: z.string().optional(),
 });
-
-export type CommentsSummary = z.infer<typeof CommentsSummarySchema>;

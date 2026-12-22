@@ -14,8 +14,6 @@ export const DownloadAttachmentParamsSchema = z.object({
     .describe('Путь для сохранения файла на диск сервера. Если не указан — вернётся base64.'),
 });
 
-export type DownloadAttachmentParams = z.infer<typeof DownloadAttachmentParamsSchema>;
-
 export const DownloadAttachmentOutputDataSchema = z.object({
   idx: z.number(),
   file_id: z.number(),

@@ -10,8 +10,6 @@ export const GetStatusesParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetStatusesParams = z.infer<typeof GetStatusesParamsSchema>;
-
 export const GetStatusesOutputDataSchema = z.object({
   statuses: z.array(FilteredEntitySchema),
   count: z.number(),

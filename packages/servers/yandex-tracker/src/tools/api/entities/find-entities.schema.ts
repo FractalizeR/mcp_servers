@@ -70,8 +70,6 @@ export const FindEntitiesParamsSchema = z
     path: ['cursor'],
   });
 
-export type FindEntitiesParams = z.infer<typeof FindEntitiesParamsSchema>;
-
 export const FindEntitiesOutputDataSchema = z.object({
   entities: z.array(FilteredEntitySchema),
   count: z.number(),

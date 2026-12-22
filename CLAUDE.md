@@ -77,17 +77,13 @@
 ### 1. Граф зависимостей (НЕ НАРУШАТЬ!)
 
 ```
-infrastructure (база для всех, 0 зависимостей)
-    ↓
-cli (зависит от infrastructure)
-    ↓
-core (зависит от infrastructure)
-    ↓
-yandex-tracker (зависит от всех framework пакетов)
+core → infrastructure
+dev-client → cli
+servers → infrastructure, cli, core; devDependency → dev-client
 ```
 
 **Правила:**
-- ❌ **НЕЛЬЗЯ** обратные зависимости (core → infrastructure)
+- ❌ **НЕЛЬЗЯ** обратные зависимости (infrastructure → core)
 - ❌ **НЕЛЬЗЯ** импорты вверх по графу
 - ❌ **НЕЛЬЗЯ** импорты из yandex-tracker в framework пакеты
 - ✅ **МОЖНО** добавлять зависимости вниз по графу
@@ -149,7 +145,7 @@ import { Foo } from '@tracker_api/foo.js'; // WRONG! Use #tracker_api
 ### 7. Консистентность npm скриптов
 
 **Все workspaces ОБЯЗАНЫ иметь одинаковый набор базовых команд:**
-- `build` — `tsc -b && tsc-alias` (НЕ `tsc` без `-b`!)
+- `build` — `tsc -b`, у серверов затем `npm run build:bundle`
 - `clean` — `rimraf dist` (только артефакты сборки)
 - `lint` — `eslint src [scripts] --ext .ts --max-warnings=N` (N — бюджет, см. «Уровни правил»)
 - `lint:fix` — то же с `--fix`, без бюджета

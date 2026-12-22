@@ -20,5 +20,3 @@ export const GetDescendantsParamsSchema = z.object({
   show_all: z.boolean().optional().describe('Показать все страницы (default: false)'),
   responseMode: collectionResponseModeParamSchema({ itemsNoun: 'страниц поддерева' }),
 });
-
-export type GetDescendantsParams = z.infer<typeof GetDescendantsParamsSchema>;

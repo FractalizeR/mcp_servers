@@ -93,11 +93,6 @@ export const AddCommentParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type AddCommentParams = z.infer<typeof AddCommentParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const AddCommentOutputDataSchema = makeBatchResultSchema(

@@ -26,11 +26,6 @@ export const GetComponentsParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type GetComponentsParams = z.infer<typeof GetComponentsParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetComponentsOutputDataSchema = z.object({

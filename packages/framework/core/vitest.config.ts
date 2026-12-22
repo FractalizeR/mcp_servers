@@ -1,12 +1,10 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import path from 'node:path';
-import tsconfigPaths from 'vite-tsconfig-paths';
-import { sharedConfig } from '../../../vitest.shared';
+import { sharedConfig } from '../../../vitest.shared.ts';
 
 export default mergeConfig(
   sharedConfig,
   defineConfig({
-    plugins: [tsconfigPaths()],
     test: {
       // Package-specific настройки
       name: 'core',
@@ -14,10 +12,16 @@ export default mergeConfig(
     resolve: {
       alias: {
         // Поддержка subpath imports
-        '@fractalizer/mcp-core': path.resolve(__dirname, './src'),
-        '@fractalizer/mcp-core/*': path.resolve(__dirname, './src/*'),
-        '@fractalizer/mcp-infrastructure': path.resolve(__dirname, '../infrastructure/src'),
-        '@fractalizer/mcp-infrastructure/*': path.resolve(__dirname, '../infrastructure/src/*'),
+        '@fractalizer/mcp-core': path.resolve(import.meta.dirname, './src'),
+        '@fractalizer/mcp-core/*': path.resolve(import.meta.dirname, './src/*'),
+        '@fractalizer/mcp-infrastructure': path.resolve(
+          import.meta.dirname,
+          '../infrastructure/src'
+        ),
+        '@fractalizer/mcp-infrastructure/*': path.resolve(
+          import.meta.dirname,
+          '../infrastructure/src/*'
+        ),
       },
     },
   })

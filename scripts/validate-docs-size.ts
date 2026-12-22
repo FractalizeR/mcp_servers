@@ -20,9 +20,8 @@
  * комментария <!-- LIMIT_EXCEPTION: причина --> в начале файла
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { globSync } from 'glob';
 
 interface DocLimit {
   path: string;

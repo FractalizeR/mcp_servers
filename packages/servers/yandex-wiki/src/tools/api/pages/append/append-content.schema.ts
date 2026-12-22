@@ -44,8 +44,6 @@ export const AppendContentParamsSchema = z
     }
   });
 
-export type AppendContentParams = z.infer<typeof AppendContentParamsSchema>;
-
 export const AppendContentOutputDataSchema = z.object({
   message: z.string(),
   page: PageOutputSchema,

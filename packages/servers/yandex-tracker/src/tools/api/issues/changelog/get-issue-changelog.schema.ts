@@ -72,11 +72,6 @@ export const GetIssueChangelogParamsSchema = z
   });
 
 /**
- * Вывод типа из схемы
- */
-export type GetIssueChangelogParams = z.infer<typeof GetIssueChangelogParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetIssueChangelogOutputDataSchema = z.object({

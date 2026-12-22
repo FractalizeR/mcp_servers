@@ -27,11 +27,6 @@ export const GetThumbnailParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type GetThumbnailParams = z.infer<typeof GetThumbnailParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  *
  * Ровно одно из `savedTo`/`base64` присутствует (см. tool.ts).

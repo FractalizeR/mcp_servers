@@ -23,6 +23,7 @@ import { ToolSorter } from './tool-sorter.js';
 import type { ToolAccessPolicy } from './tool-access-policy.js';
 import { AllowAllToolAccessPolicy } from './tool-access-policy.js';
 import { redactParams } from './params-redactor.js';
+import { toolKey } from './bind-tool-classes.js';
 
 /**
  * Реестр инструментов
@@ -30,7 +31,8 @@ import { redactParams } from './params-redactor.js';
  * Централизованное управление всеми инструментами проекта
  */
 export class ToolRegistry {
-  private tools: Map<string, BaseTool> | null = null; // Lazy initialization
+  private tools?: Map<string, BaseTool>;
+  private initializing = false;
   private readonly container: Container;
   private readonly logger: Logger;
   private readonly toolClasses: readonly ToolConstructor[];
@@ -62,35 +64,32 @@ export class ToolRegistry {
     // Не инициализируем tools сразу — делаем это lazy
   }
 
-  /**
-   * Lazy initialization всех tools из DI контейнера
-   */
-  private ensureInitialized(): void {
-    if (this.tools !== null) {
-      return; // Уже инициализировано
+  private getTools(): Map<string, BaseTool> {
+    if (this.tools) return this.tools;
+    if (this.initializing) throw new Error('Рекурсивная инициализация ToolRegistry');
+
+    // При сбое фабрики или определения следующий запрос должен собрать весь набор заново.
+    this.initializing = true;
+    try {
+      const tools = new Map<string, BaseTool>();
+      for (const ToolClass of this.toolClasses) {
+        this.registerTool(tools, this.container.get<BaseTool>(toolKey(ToolClass)));
+      }
+      this.logger.debug(`Зарегистрировано инструментов: ${tools.size}`);
+      this.tools = tools;
+      return tools;
+    } finally {
+      this.initializing = false;
     }
-
-    this.tools = new Map();
-
-    // АВТОМАТИЧЕСКАЯ регистрация всех tools из DI контейнера
-    for (const ToolClass of this.toolClasses) {
-      const symbol = Symbol.for(ToolClass.name);
-      const tool = this.container.get<BaseTool>(symbol);
-      this.registerTool(tool);
-    }
-
-    this.logger.debug(`Зарегистрировано инструментов: ${this.tools.size}`);
   }
 
   /**
    * Регистрация нового инструмента
    */
-  private registerTool(tool: BaseTool): void {
-    // tools всегда не null здесь, т.к. вызывается только из ensureInitialized
-    if (this.tools) {
-      this.tools.set(tool.getDefinition().name, tool);
-      this.logger.debug(`Зарегистрирован инструмент: ${tool.getDefinition().name}`);
-    }
+  private registerTool(tools: Map<string, BaseTool>, tool: BaseTool): void {
+    const { name } = tool.getDefinition();
+    tools.set(name, tool);
+    this.logger.debug(`Зарегистрирован инструмент: ${name}`);
   }
 
   /**
@@ -102,14 +101,11 @@ export class ToolRegistry {
    * @param symbolKey - Строковый ключ для Symbol.for() или Symbol
    */
   public registerToolFromContainer(symbolKey: string | symbol): void {
-    // ВАЖНО: Сначала инициализируем все стандартные tools
-    // Иначе создание this.tools здесь заблокирует ensureInitialized()
-    this.ensureInitialized();
-
+    const tools = this.getTools();
     const symbol = typeof symbolKey === 'string' ? Symbol.for(symbolKey) : symbolKey;
     const tool = this.container.get<BaseTool>(symbol);
 
-    this.registerTool(tool);
+    this.registerTool(tools, tool);
   }
 
   /**
@@ -135,12 +131,7 @@ export class ToolRegistry {
    * @param disabledFilter - негативный фильтр (отключённые группы инструментов).
    */
   getDefinitions(disabledFilter?: ParsedCategoryFilter): ToolDefinition[] {
-    this.ensureInitialized();
-    if (!this.tools) {
-      return [];
-    }
-
-    let tools = Array.from(this.tools.values());
+    let tools = this.getAllTools();
     if (disabledFilter) {
       tools = this.filterService.applyDisabledFilter(tools, disabledFilter);
     }
@@ -166,14 +157,7 @@ export class ToolRegistry {
    * Порядок — тот же контракт, что и у getDefinitions() (см. ToolSorter).
    */
   getVisibleDefinitions(): ToolDefinition[] {
-    this.ensureInitialized();
-    if (!this.tools) {
-      return [];
-    }
-
-    const visible = Array.from(this.tools.values()).filter((tool) =>
-      this.accessPolicy.isVisible(tool)
-    );
+    const visible = this.getAllTools().filter((tool) => this.accessPolicy.isVisible(tool));
     const sorted = this.sorter.sortByPriority(visible);
     return sorted.map((tool) => tool.getDefinition());
   }
@@ -182,19 +166,14 @@ export class ToolRegistry {
    * Получить tool по имени
    */
   getTool(name: string): BaseTool | undefined {
-    this.ensureInitialized();
-    return this.tools?.get(name);
+    return this.getTools().get(name);
   }
 
   /**
    * Получить все зарегистрированные tools
    */
   getAllTools(): BaseTool[] {
-    this.ensureInitialized();
-    if (!this.tools) {
-      return [];
-    }
-    return Array.from(this.tools.values());
+    return Array.from(this.getTools().values());
   }
 
   /**
@@ -202,11 +181,11 @@ export class ToolRegistry {
    */
   // eslint-disable-next-line max-lines-per-function
   async execute(name: string, params: ToolCallParams): Promise<ToolResult> {
-    this.ensureInitialized();
+    const tools = this.getTools();
 
     this.logger.info(`🔍 Поиск инструмента: ${name}`);
 
-    const tool = this.tools?.get(name);
+    const tool = tools.get(name);
 
     // ВАЖНО: не логировать params «как есть» — значения могут содержать
     // тексты комментариев, содержимое страниц Wiki и другие произвольные
@@ -222,7 +201,7 @@ export class ToolRegistry {
     );
 
     if (!tool) {
-      const allTools = Array.from(this.tools?.keys() || []);
+      const allTools = Array.from(tools.keys());
 
       // Fuzzy поиск похожих имен
       const similarTools = allTools.filter((t) => t.includes(name) || name.includes(t));

@@ -11,8 +11,6 @@ export const DemoParamsSchema = z.object({
   message: z.string().min(1).describe('Сообщение для демонстрации'),
 });
 
-export type DemoParams = z.infer<typeof DemoParamsSchema>;
-
 /**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */

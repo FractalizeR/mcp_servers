@@ -23,13 +23,6 @@ export type QueueAccessSubjectKind = 'users' | 'groups' | 'roles';
 export type AccessAction = 'add' | 'remove';
 
 /**
- * Встроенные роли задачи, доступные как субъект (`subjectKind: 'roles'`).
- * `queue-lead` сюда не входит: документация «Допустимые идентификаторы» не
- * объявляет его назначаемой ролью — он встречается только в ответах API.
- */
-export type QueueAccessRoleSubject = 'author' | 'assignee' | 'follower' | 'access';
-
-/**
  * DTO для управления правами доступа к очереди.
  *
  * Форма «одно разрешение × один вид субъекта × одно действие за запрос» — осознанное

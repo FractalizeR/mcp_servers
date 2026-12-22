@@ -40,8 +40,6 @@ export const CreateFilterParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type CreateFilterParams = z.infer<typeof CreateFilterParamsSchema>;
-
 export const CreateFilterOutputDataSchema = z.object({
   filter: FilteredEntitySchema,
   message: z.string(),

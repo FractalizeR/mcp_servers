@@ -52,11 +52,6 @@ export const UpdateQueueParamsSchema = z.object({
 });
 
 /**
- * Вывод типа из схемы
- */
-export type UpdateQueueParams = z.infer<typeof UpdateQueueParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const UpdateQueueOutputDataSchema = z.object({

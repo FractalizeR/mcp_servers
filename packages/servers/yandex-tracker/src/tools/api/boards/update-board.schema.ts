@@ -86,11 +86,6 @@ export const UpdateBoardParamsSchema = z
   );
 
 /**
- * Вывод типа из схемы
- */
-export type UpdateBoardParams = z.infer<typeof UpdateBoardParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const UpdateBoardOutputDataSchema = z.object({

@@ -51,11 +51,6 @@ export const UploadAttachmentParamsSchema = z
   });
 
 /**
- * Вывод типа из схемы
- */
-export type UploadAttachmentParams = z.infer<typeof UploadAttachmentParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const UploadAttachmentOutputDataSchema = z.object({

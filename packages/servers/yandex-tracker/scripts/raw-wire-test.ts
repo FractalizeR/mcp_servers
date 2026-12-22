@@ -575,7 +575,6 @@ async function main(): Promise<void> {
   );
 
   await runner.run('14. Ресурсы, промпты и HTML редактора', checkEditorCatalog);
-  runner.finish();
 }
 
 async function checkEditorCatalog(): Promise<void> {
@@ -622,7 +621,28 @@ async function checkEditorCatalog(): Promise<void> {
   }
 }
 
-main().catch((error) => {
+async function run(): Promise<void> {
+  // Остальные HTTP-сценарии переопределяют базовый адрес своим FakeApiServer.
+  const pingApi = new FakeApiServer((_request, res) =>
+    sendJson(res, 401, { message: 'synthetic unauthorized', statusCode: 401 })
+  );
+  BASE_ENV['YANDEX_TRACKER_API_BASE'] = await pingApi.start();
+  try {
+    await main();
+    assert(
+      pingApi.requests.length === 4 &&
+        pingApi.requests.every(
+          ({ method, path, query }) => method === 'GET' && path === '/v3/myself' && query === ''
+        ),
+      `Ожидались четыре локальных запроса ping к /v3/myself, получено ${pingApi.requests.length}`
+    );
+  } finally {
+    await pingApi.stop();
+  }
+  runner.finish();
+}
+
+run().catch((error) => {
   console.error('💥 Критическая ошибка:', error);
   process.exit(1);
 });

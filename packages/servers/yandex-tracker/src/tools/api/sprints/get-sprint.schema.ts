@@ -18,8 +18,6 @@ export const GetSprintParamsSchema = z.object({
   fields: FieldsSchema,
 });
 
-export type GetSprintParams = z.infer<typeof GetSprintParamsSchema>;
-
 export const GetSprintOutputDataSchema = z.object({
   sprint: FilteredEntitySchema,
 });

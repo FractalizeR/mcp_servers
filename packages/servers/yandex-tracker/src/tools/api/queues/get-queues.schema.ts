@@ -57,11 +57,6 @@ export const GetQueuesParamsSchema = z
   });
 
 /**
- * Вывод типа из схемы
- */
-export type GetQueuesParams = z.infer<typeof GetQueuesParamsSchema>;
-
-/**
  * Схема данных успешного результата (поле `data` envelope `formatSuccess()`)
  */
 export const GetQueuesOutputDataSchema = z.object({

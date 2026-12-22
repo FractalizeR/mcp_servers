@@ -134,21 +134,17 @@
     },
     "validate:docs": {
       "cache": true,
-      "inputs": ["**/*.md", "!node_modules/**", "scripts/validate-docs-size.ts"],
+      "inputs": ["**/*.md", "!node_modules/**", "$TURBO_ROOT$/scripts/validate-docs-size.ts"],
       "outputs": []
     },
     "validate:tools": {
       "dependsOn": ["build"],
       "cache": true,
       "inputs": ["src/**/*.ts", "scripts/validate-tool-registration.ts"]
-    },
-    "knip": {
-      "cache": true,
-      "inputs": ["packages/**/*.ts", "knip.json", "package.json", "packages/**/package.json"],
-      "outputs": ["knip-report.json"]
     }
   },
   "globalDependencies": [
+    ".nvmrc",
     ".npmrc",
     "package-lock.json",
     ".jscpd.json",
@@ -158,5 +154,5 @@
     "packages/framework/tsconfig.base.json",
     "packages/servers/tsconfig.base.json"
   ],
-  "globalEnv": ["NODE_ENV"]
+  "globalEnv": ["NODE_ENV", "npm_config_user_agent"]
 }

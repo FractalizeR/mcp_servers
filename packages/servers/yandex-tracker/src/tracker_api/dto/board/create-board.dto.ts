@@ -31,17 +31,6 @@ export interface CreateBoardBacklogColumnDto {
 }
 
 /**
- * Значение поля `queue` внутри `autoFilters.addFilter.liveFilter.fieldValues` —
- * ссылка на очередь по фиксированному значению. `enabled` сюда не входит: он —
- * брат `liveFilter` внутри `addFilter`, а не ключ элемента массива значений
- * (документация Трекера, `api-ref/boards/post-board`).
- */
-export interface CreateBoardQueueFilterValueDto {
-  /** Ключ очереди */
-  fixed: string;
-}
-
-/**
  * Автофильтры доски при создании. Здесь, а не полем верхнего уровня, задаётся
  * привязка доски к очереди (0_CONTRACTS.md, D9).
  */

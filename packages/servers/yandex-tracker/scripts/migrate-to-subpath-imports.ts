@@ -14,7 +14,6 @@
  */
 
 import * as fs from 'node:fs';
-import { glob } from 'glob';
 
 // ========================================================================================
 // Типы
@@ -164,11 +163,11 @@ async function findFilesToMigrate(srcOnly: boolean, testsOnly: boolean): Promise
 
   const files: string[] = [];
   for (const pattern of patterns) {
-    const matches = await glob(pattern, {
-      ignore: ['**/node_modules/**', '**/dist/**'],
-      absolute: false,
-    });
-    files.push(...matches);
+    for await (const file of fs.promises.glob(pattern, {
+      exclude: ['**/node_modules/**', '**/dist/**'],
+    })) {
+      files.push(file);
+    }
   }
 
   return files.sort();

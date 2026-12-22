@@ -1,19 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
-/**
- * Корневая конфигурация Vitest для monorepo
- *
- * При использовании workspace (vitest.workspace.ts), эта конфигурация
- * влияет только на глобальные опции (reporters, coverage).
- *
- * Тесты выполняются через workspace packages.
- */
 export default defineConfig({
   test: {
+    projects: ['packages/framework/*/vitest.config.ts', 'packages/servers/*/vitest.config.ts'],
     // Coverage агрегируется здесь
     coverage: {
-      // Включаем все packages в coverage
-      include: ['packages/**/src/**/*.ts'],
+      // При --project Vitest сопоставляет пути относительно корня пакета.
+      include: ['**/src/**/*.ts'],
 
       // Providers и reporters
       provider: 'v8',
