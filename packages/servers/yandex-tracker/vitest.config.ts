@@ -1,6 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import path from 'node:path';
-import { sharedConfig } from '../../../vitest.shared';
+import { sharedConfig } from '../../../vitest.shared.ts';
 
 // vite-tsconfig-paths здесь НЕ подключён намеренно. Плагин ломает Node.js
 // subpath imports (`#tools/*`, `#composition-root/*` из package.json): он режет
@@ -29,14 +29,14 @@ export default mergeConfig(
     resolve: {
       alias: {
         // Framework packages (междупакетные зависимости для vitest)
-        '@fractalizer/mcp-core': path.resolve(__dirname, '../../framework/core/src'),
-        '@fractalizer/mcp-core/*': path.resolve(__dirname, '../../framework/core/src/*'),
+        '@fractalizer/mcp-core': path.resolve(import.meta.dirname, '../../framework/core/src'),
+        '@fractalizer/mcp-core/*': path.resolve(import.meta.dirname, '../../framework/core/src/*'),
         '@fractalizer/mcp-infrastructure': path.resolve(
-          __dirname,
+          import.meta.dirname,
           '../../framework/infrastructure/src'
         ),
         '@fractalizer/mcp-infrastructure/*': path.resolve(
-          __dirname,
+          import.meta.dirname,
           '../../framework/infrastructure/src/*'
         ),
       },

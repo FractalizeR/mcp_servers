@@ -1,6 +1,6 @@
 import { defineConfig, mergeConfig } from 'vitest/config';
 import path from 'node:path';
-import { sharedConfig } from '../../../vitest.shared';
+import { sharedConfig } from '../../../vitest.shared.ts';
 
 /**
  * Отдельная конфигурация для `npm run test:integration` (DoD 8 пакета 1.1).
@@ -37,8 +37,8 @@ export default mergeConfig(
     },
     resolve: {
       alias: {
-        '@fractalizer/mcp-dev-client': path.resolve(__dirname, './src'),
-        '@fractalizer/mcp-dev-client/*': path.resolve(__dirname, './src/*'),
+        '@fractalizer/mcp-dev-client': path.resolve(import.meta.dirname, './src'),
+        '@fractalizer/mcp-dev-client/*': path.resolve(import.meta.dirname, './src/*'),
       },
     },
   })
