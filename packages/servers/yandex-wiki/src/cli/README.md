@@ -68,8 +68,8 @@ Mutually exclusive: одновременно обе переменные сер�
 
 ## Архитектура адаптера
 
-`mcp-connect.ts` использует framework-агностичный `connectCommand` и передаёт
-ему доменный адаптер `buildYwServerLaunch`. Framework ничего не знает о полях
+`mcp-connect.ts` вызывает `registerStandardCommands` из `@fractalizer/mcp-cli`.
+Framework регистрирует пять клиентов и шесть команд. Для `connect` сервер передаёт доменный адаптер `buildYwServerLaunch`. Framework ничего не знает о полях
 `YandexWikiMCPConfig` — он лишь вызывает адаптер и получает готовую
 `ServerLaunchSpec` (`{ command, args, env }`).
 
