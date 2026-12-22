@@ -2,28 +2,28 @@
  * MCP Tool для создания локального поля очереди
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { QueueLocalFieldWithUnknownFields } from '#tracker_api/entities/index.js';
 import { CreateQueueLocalFieldParamsSchema } from './create-queue-local-field.schema.js';
 
 import { CREATE_QUEUE_LOCAL_FIELD_TOOL_METADATA } from './create-queue-local-field.metadata.js';
 
-export class CreateQueueLocalFieldTool extends BaseTool<YandexTrackerFacade> {
+export class CreateQueueLocalFieldTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof CreateQueueLocalFieldParamsSchema
+> {
   static override readonly METADATA = CREATE_QUEUE_LOCAL_FIELD_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof CreateQueueLocalFieldParamsSchema {
     return CreateQueueLocalFieldParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CreateQueueLocalFieldParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { queueId, id, nameEn, nameRu, category, type, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateQueueLocalFieldParamsSchema>
+  ): Promise<ToolResult> {
+    const { queueId, id, nameEn, nameRu, category, type, fields } = validatedInput;
 
     try {
       this.logger.info('Создание локального поля очереди', { queueId, id });

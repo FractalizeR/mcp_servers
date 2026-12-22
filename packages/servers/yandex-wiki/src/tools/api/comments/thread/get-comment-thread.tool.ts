@@ -1,26 +1,26 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { ResourceLinkDescriptor } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { Comment } from '#wiki_api/entities/index.js';
 import { buildPageCommentResourceUri } from '#resources/index.js';
 import { GetCommentThreadParamsSchema } from './get-comment-thread.schema.js';
 import { GET_COMMENT_THREAD_TOOL_METADATA } from './get-comment-thread.metadata.js';
 
-export class GetCommentThreadTool extends BaseTool<YandexWikiFacade> {
+export class GetCommentThreadTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof GetCommentThreadParamsSchema
+> {
   static override readonly METADATA = GET_COMMENT_THREAD_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetCommentThreadParamsSchema {
     return GetCommentThreadParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetCommentThreadParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, comment_id, cursor, page_size, responseMode } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetCommentThreadParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, comment_id, cursor, page_size, responseMode } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Получение треда комментария', 1);

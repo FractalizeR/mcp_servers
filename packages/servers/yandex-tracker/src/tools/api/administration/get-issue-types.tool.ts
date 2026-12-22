@@ -2,28 +2,28 @@
  * MCP Tool для получения справочника типов задач
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { IssueTypeWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetIssueTypesParamsSchema } from './get-issue-types.schema.js';
 
 import { GET_ISSUE_TYPES_TOOL_METADATA } from './get-issue-types.metadata.js';
 
-export class GetIssueTypesTool extends BaseTool<YandexTrackerFacade> {
+export class GetIssueTypesTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetIssueTypesParamsSchema
+> {
   static override readonly METADATA = GET_ISSUE_TYPES_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetIssueTypesParamsSchema {
     return GetIssueTypesParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetIssueTypesParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetIssueTypesParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields } = validatedInput;
 
     try {
       this.logger.info('Получение справочника типов задач');

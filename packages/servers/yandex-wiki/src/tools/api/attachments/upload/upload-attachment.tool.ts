@@ -1,23 +1,23 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { UploadAttachmentParamsSchema } from './upload-attachment.schema.js';
 import { UPLOAD_ATTACHMENT_TOOL_METADATA } from './upload-attachment.metadata.js';
 
-export class UploadAttachmentTool extends BaseTool<YandexWikiFacade> {
+export class UploadAttachmentTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof UploadAttachmentParamsSchema
+> {
   static override readonly METADATA = UPLOAD_ATTACHMENT_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof UploadAttachmentParamsSchema {
     return UploadAttachmentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, UploadAttachmentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, filename, fileContent } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UploadAttachmentParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, filename, fileContent } = validatedInput;
 
     let file: Buffer;
     try {

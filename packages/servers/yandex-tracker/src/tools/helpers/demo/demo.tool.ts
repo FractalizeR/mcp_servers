@@ -9,33 +9,27 @@
  * 3. Всё остальное происходит АВТОМАТИЧЕСКИ
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DemoParamsSchema } from './demo.schema.js';
 
 import { DEMO_TOOL_METADATA } from './demo.metadata.js';
 
-export class DemoTool extends BaseTool<YandexTrackerFacade> {
+export class DemoTool extends ValidatedTool<YandexTrackerFacade, typeof DemoParamsSchema> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = DEMO_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof DemoParamsSchema {
     return DemoParamsSchema;
   }
 
-  execute(params: ToolCallParams): Promise<ToolResult> {
-    // Валидация параметров через BaseTool
-    const validation = this.validateParams(params, DemoParamsSchema);
-    if (!validation.success) return Promise.resolve(validation.error);
-
-    const { message } = validation.data;
+  protected override executeValidated(
+    validatedInput: ToolInput<typeof DemoParamsSchema>
+  ): Promise<ToolResult> {
+    const { message } = validatedInput;
 
     try {
       this.logger.info('DemoTool вызван', { message });

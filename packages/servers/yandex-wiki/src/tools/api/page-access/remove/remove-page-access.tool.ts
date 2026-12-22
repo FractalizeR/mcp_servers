@@ -1,23 +1,23 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { RemovePageAccessParamsSchema } from './remove-page-access.schema.js';
 import { REMOVE_PAGE_ACCESS_TOOL_METADATA } from './remove-page-access.metadata.js';
 
-export class RemovePageAccessTool extends BaseTool<YandexWikiFacade> {
+export class RemovePageAccessTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof RemovePageAccessParamsSchema
+> {
   static override readonly METADATA = REMOVE_PAGE_ACCESS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof RemovePageAccessParamsSchema {
     return RemovePageAccessParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, RemovePageAccessParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, access_id, prevent_selflock } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof RemovePageAccessParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, access_id, prevent_selflock } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Удаление доступа к странице', 1);

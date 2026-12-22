@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DeletePageParamsSchema } from './delete-page.schema.js';
 import { DELETE_PAGE_TOOL_METADATA } from './delete-page.metadata.js';
-export class DeletePageTool extends BaseTool<YandexWikiFacade> {
+export class DeletePageTool extends ValidatedTool<YandexWikiFacade, typeof DeletePageParamsSchema> {
   static override readonly METADATA = DELETE_PAGE_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof DeletePageParamsSchema {
     return DeletePageParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, DeletePageParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, allow_recursive, recursive } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DeletePageParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, allow_recursive, recursive } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Удаление страницы', 1);

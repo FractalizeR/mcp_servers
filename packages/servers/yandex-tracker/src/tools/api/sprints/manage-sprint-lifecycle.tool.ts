@@ -2,9 +2,14 @@
  * MCP Tool для управления жизненным циклом спринта (старт/архивация/удаление)
  */
 
-import { BaseTool, ResponseFieldFilter, ToolWarningCode } from '@fractalizer/mcp-core';
+import {
+  ValidatedTool,
+  type ToolInput,
+  ResponseFieldFilter,
+  ToolWarningCode,
+} from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { SprintWithUnknownFields } from '#tracker_api/entities/index.js';
 import type { SprintLifecycleAction } from '#tracker_api/dto/index.js';
 import { ManageSprintLifecycleParamsSchema } from './manage-sprint-lifecycle.schema.js';
@@ -17,20 +22,20 @@ const ACTION_MESSAGES: Record<SprintLifecycleAction, string> = {
   delete: 'удалён',
 };
 
-export class ManageSprintLifecycleTool extends BaseTool<YandexTrackerFacade> {
+export class ManageSprintLifecycleTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof ManageSprintLifecycleParamsSchema
+> {
   static override readonly METADATA = MANAGE_SPRINT_LIFECYCLE_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof ManageSprintLifecycleParamsSchema {
     return ManageSprintLifecycleParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, ManageSprintLifecycleParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { sprintId, action, version, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof ManageSprintLifecycleParamsSchema>
+  ): Promise<ToolResult> {
+    const { sprintId, action, version, fields } = validatedInput;
 
     try {
       this.logger.info('Управление жизненным циклом спринта', { sprintId, action });

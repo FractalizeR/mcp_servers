@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { CloneGridParamsSchema } from './clone-grid.schema.js';
 import { CLONE_GRID_TOOL_METADATA } from './clone-grid.metadata.js';
-export class CloneGridTool extends BaseTool<YandexWikiFacade> {
+export class CloneGridTool extends ValidatedTool<YandexWikiFacade, typeof CloneGridParamsSchema> {
   static override readonly METADATA = CLONE_GRID_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof CloneGridParamsSchema {
     return CloneGridParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CloneGridParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, target, title, with_data } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CloneGridParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, target, title, with_data } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Клонирование таблицы', 1);

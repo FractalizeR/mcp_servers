@@ -11,13 +11,14 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   BatchResultProcessor,
   ResponseFieldFilter,
   ResultLogger,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { paginatedFieldFilter } from '#common/index.js';
 import type { AttachmentWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetAttachmentsParamsSchema } from './get-attachments.schema.js';
@@ -34,28 +35,23 @@ import { GET_ATTACHMENTS_TOOL_METADATA } from './get-attachments.metadata.js';
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class GetAttachmentsTool extends BaseTool<YandexTrackerFacade> {
+export class GetAttachmentsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetAttachmentsParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = GET_ATTACHMENTS_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetAttachmentsParamsSchema {
     return GetAttachmentsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, GetAttachmentsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueIds, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetAttachmentsParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueIds, fields } = validatedInput;
 
     try {
       // 2. Логирование начала операции

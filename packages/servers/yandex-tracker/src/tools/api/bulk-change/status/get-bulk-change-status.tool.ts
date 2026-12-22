@@ -7,10 +7,10 @@
  * - Валидация через Zod
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
 import type { BulkChangeStatus } from '#tracker_api/entities/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { GetBulkChangeStatusParamsSchema } from './get-bulk-change-status.schema.js';
 
 import { GET_BULK_CHANGE_STATUS_TOOL_METADATA } from './get-bulk-change-status.metadata.js';
@@ -28,27 +28,22 @@ import { GET_BULK_CHANGE_STATUS_TOOL_METADATA } from './get-bulk-change-status.m
  * - bulk_transition_issues
  * - bulk_move_issues
  */
-export class GetBulkChangeStatusTool extends BaseTool<YandexTrackerFacade> {
+export class GetBulkChangeStatusTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetBulkChangeStatusParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = GET_BULK_CHANGE_STATUS_TOOL_METADATA;
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetBulkChangeStatusParamsSchema {
     return GetBulkChangeStatusParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, GetBulkChangeStatusParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { operationId, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetBulkChangeStatusParamsSchema>
+  ): Promise<ToolResult> {
+    const { operationId, fields } = validatedInput;
 
     try {
       // 2. Логирование начала операции

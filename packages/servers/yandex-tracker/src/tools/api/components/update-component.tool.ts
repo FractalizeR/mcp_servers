@@ -2,9 +2,14 @@
  * MCP Tool для обновления компонента в Яндекс.Трекере
  */
 
-import { BaseTool, ResponseFieldFilter, ToolWarningCode } from '@fractalizer/mcp-core';
+import {
+  ValidatedTool,
+  type ToolInput,
+  ResponseFieldFilter,
+  ToolWarningCode,
+} from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { ComponentWithUnknownFields } from '#tracker_api/entities/index.js';
 import { UpdateComponentParamsSchema } from './update-component.schema.js';
 
@@ -13,24 +18,20 @@ import { UPDATE_COMPONENT_TOOL_METADATA } from './update-component.metadata.js';
 /**
  * Инструмент для обновления компонента
  */
-export class UpdateComponentTool extends BaseTool<YandexTrackerFacade> {
+export class UpdateComponentTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof UpdateComponentParamsSchema
+> {
   static override readonly METADATA = UPDATE_COMPONENT_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof UpdateComponentParamsSchema {
     return UpdateComponentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, UpdateComponentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { componentId, name, description, lead, assignAuto, version, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UpdateComponentParamsSchema>
+  ): Promise<ToolResult> {
+    const { componentId, name, description, lead, assignAuto, version, fields } = validatedInput;
 
     try {
       this.logger.info('Обновление компонента', {

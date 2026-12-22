@@ -8,13 +8,14 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   BatchResultProcessor,
   ResultLogger,
   ResponseFieldFilter,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { paginatedFieldFilter } from '#common/index.js';
 import type { WorklogWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetWorklogsParamsSchema } from '#tools/api/worklog/get/get-worklogs.schema.js';
@@ -31,29 +32,23 @@ import { GET_WORKLOGS_TOOL_METADATA } from './get-worklogs.metadata.js';
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class GetWorklogsTool extends BaseTool<YandexTrackerFacade> {
+export class GetWorklogsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetWorklogsParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = GET_WORKLOGS_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetWorklogsParamsSchema {
     return GetWorklogsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, GetWorklogsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueIds, fields, cursor, perPage, fetchAll, maxItems, maxTotalItems } =
-      validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetWorklogsParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueIds, fields, cursor, perPage, fetchAll, maxItems, maxTotalItems } = validatedInput;
 
     try {
       // 2. Логирование начала операции

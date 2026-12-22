@@ -2,32 +2,28 @@
  * MCP Tool для получения обязательных полей очереди в Яндекс.Трекере
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { GetQueueFieldsParamsSchema } from './get-queue-fields.schema.js';
 
 import type { QueueFieldWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GET_QUEUE_FIELDS_TOOL_METADATA } from './get-queue-fields.metadata.js';
 
-export class GetQueueFieldsTool extends BaseTool<YandexTrackerFacade> {
+export class GetQueueFieldsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetQueueFieldsParamsSchema
+> {
   static override readonly METADATA = GET_QUEUE_FIELDS_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof GetQueueFieldsParamsSchema {
     return GetQueueFieldsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetQueueFieldsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields: fieldsParam, queueId } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetQueueFieldsParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields: fieldsParam, queueId } = validatedInput;
 
     try {
       this.logger.info('Получение полей очереди', {

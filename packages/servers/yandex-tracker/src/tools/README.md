@@ -93,20 +93,12 @@ static readonly METADATA: ToolMetadata = {
 2. **Zod Schema** — валидация параметров (источник истины!)
 ```typescript
 const GetIssuesParamsSchema = z.object({
-  keys: z.array(z.string()).min(1).max(200).describe('Массив ключей задач'),
-  fields: FieldsSchema.optional().describe('Список возвращаемых полей'),
-  expand: ExpandSchema.optional().describe('Дополнительные связанные объекты'),
+  issueIds: IssueKeysSchema.describe('Массив ключей задач'),
+  fields: FieldsSchema.describe('Список возвращаемых полей'),
 });
 ```
 
-3. **Auto-generated Definition** — генерируется из schema
-```typescript
-getDefinition(): ToolDefinition {
-  return generateDefinitionFromSchema(this.metadata, GetIssuesParamsSchema);
-}
-```
-
-**❌ Устарело:** Отдельные `*.definition.ts` файлы (удалены)
+3. `ValidatedTool` использует `getParamsSchema()` для определения MCP и проверки входа.
 
 4. **Response Field Filter** — экономия токенов (80-90%)
 ```typescript
@@ -352,18 +344,9 @@ cd src/tools/api/{feature}/{action}/
 
 **См. полный пример:** `src/tools/api/issues/get/get-issues.schema.ts`
 
-```typescript
-export const GetIssuesParamsSchema = z.object({
-  keys: z.array(IssueKeySchema).min(1).max(200)
-    .describe('Массив ключей задач (["QUEUE-1", "QUEUE-2"])'),
-  fields: FieldsSchema  // ОБЯЗАТЕЛЬНЫЙ! БЕЗ .optional()
-    .describe('Список возвращаемых полей (["key", "summary"])'),
-});
-```
-
 **КРИТИЧНО:** Используй `.describe()` для каждого поля - это генерирует MCP definition. НЕ используй `.optional()` для `fields`!
 
-**Переиспользуй схемы** из `@fractalizer/mcp-core`: `IssueKeySchema`, `FieldsSchema`, `ExpandSchema`
+**Переиспользуй схемы** из `src/common/schemas/`: `IssueKeySchema`, `FieldsSchema`, `ExpandSchema`
 
 ---
 
@@ -371,47 +354,11 @@ export const GetIssuesParamsSchema = z.object({
 
 **См. полный пример:** `src/tools/api/issues/get/get-issues.tool.ts`
 
-```typescript
-@injectable()
-export class GetIssuesTool extends BaseTool<typeof GetIssuesParamsSchema> {
-  static readonly METADATA = {
-    name: 'get_issues',
-    description: '[Issues/Read] Получить задачи по ключам',
-    category: 'issues', subcategory: 'read', priority: 'critical'
-  };
-
-  constructor(@inject(TOKENS.YandexTrackerFacade) private facade: YandexTrackerFacade) {
-    super(GetIssuesTool.METADATA, GetIssuesParamsSchema);
-  }
-
-  getDefinition() {
-    return generateDefinitionFromSchema(this.metadata, GetIssuesParamsSchema);
-  }
-
-  protected async executeImpl(input) {
-    const results = await this.facade.getIssues(input.keys);
-    const processed = BatchResultProcessor.process(
-      results, (item) => ResponseFieldFilter.filter(item, input.fields)
-    );
-    ResultLogger.logBatchSuccess(this.logger, 'get_issues', {...});
-    return this.formatSuccess({ issues: processed });
-  }
-}
-```
-
----
+Наследуй `ValidatedTool<YandexTrackerFacade, typeof GetIssuesParamsSchema>` и задай статические `METADATA`. Верни схему из `getParamsSchema()`. Реализуй `executeValidated()` с параметром `ToolInput<typeof GetIssuesParamsSchema>`: обработчик получает проверенные данные, включая результаты преобразований Zod.
 
 ### Шаг 4: Регистрация
 
-**Добавить 1 строку в `src/composition-root/definitions/tool-definitions.ts`:**
-```typescript
-import { GetIssuesTool } from '../tools/api/issues/get/get-issues.tool.js';
-
-export const TOOL_DEFINITIONS = [
-  // ... existing tools
-  GetIssuesTool,
-];
-```
+Экспортируй класс, импортируй его в `src/composition-root/definitions/tool-definitions.ts` и добавь в `TOOL_CLASSES`.
 
 **Автоматическая проверка:**
 ```bash

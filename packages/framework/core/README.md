@@ -377,13 +377,10 @@ class BaseTool {
 
 ### 2. Always validate params with Zod
 
-```typescript
-// ✅ CORRECT
-const validated = this.validateParams(ParamsSchema, params);
-
-// ❌ WRONG (no validation)
-const id = params.id; // Unsafe!
-```
+Use `ValidatedTool<Facade, typeof Schema>` for schema-based tools. Return the schema
+from `getParamsSchema()`. The inherited `execute()` validates before calling
+`executeValidated(input: ToolInput<typeof Schema>)`. See the [defaults and transforms test](tests/tools/base/validated-tool.test.ts).
+`BaseTool` retains `validateParams(params, schema)` for custom execution paths.
 
 ### 3. Use METADATA for tool discovery
 

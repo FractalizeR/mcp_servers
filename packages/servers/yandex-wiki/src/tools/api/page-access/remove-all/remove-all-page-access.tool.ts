@@ -1,23 +1,23 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { RemoveAllPageAccessParamsSchema } from './remove-all-page-access.schema.js';
 import { REMOVE_ALL_PAGE_ACCESS_TOOL_METADATA } from './remove-all-page-access.metadata.js';
 
-export class RemoveAllPageAccessTool extends BaseTool<YandexWikiFacade> {
+export class RemoveAllPageAccessTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof RemoveAllPageAccessParamsSchema
+> {
   static override readonly METADATA = REMOVE_ALL_PAGE_ACCESS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof RemoveAllPageAccessParamsSchema {
     return RemoveAllPageAccessParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, RemoveAllPageAccessParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, prevent_selflock } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof RemoveAllPageAccessParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, prevent_selflock } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Удаление всех доступов к странице', 1);

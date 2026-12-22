@@ -8,13 +8,14 @@
  */
 
 import {
-  BaseTool,
+  ValidatedTool,
+  type ToolInput,
   ResponseFieldFilter,
   BatchResultProcessor,
   ResultLogger,
 } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { LinkWithUnknownFields } from '#tracker_api/entities/index.js';
 import { CreateLinkParamsSchema } from './create-link.schema.js';
 
@@ -30,28 +31,23 @@ import { CREATE_LINK_TOOL_METADATA } from './create-link.metadata.js';
  * - Делегирование логирования в ResultLogger
  * - Форматирование итогового результата
  */
-export class CreateLinkTool extends BaseTool<YandexTrackerFacade> {
+export class CreateLinkTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof CreateLinkParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = CREATE_LINK_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof CreateLinkParamsSchema {
     return CreateLinkParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, CreateLinkParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { links, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateLinkParamsSchema>
+  ): Promise<ToolResult> {
+    const { links, fields } = validatedInput;
 
     // 'id' нужен всегда: из него строится `linkId` (строковый ключ для
     // последующего delete_link). API возвращает id числом, а схема ждёт строку.

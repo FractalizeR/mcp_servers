@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { AttachmentWithUnknownFields } from '#tracker_api/entities/index.js';
 import { UploadAttachmentParamsSchema } from './upload-attachment.schema.js';
 import { readFile } from 'node:fs/promises';
@@ -27,31 +27,25 @@ import { UPLOAD_ATTACHMENT_TOOL_METADATA } from './upload-attachment.metadata.js
  * - Форматирование итогового результата
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResultLogger - стандартизированное логирование
  */
-export class UploadAttachmentTool extends BaseTool<YandexTrackerFacade> {
+export class UploadAttachmentTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof UploadAttachmentParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = UPLOAD_ATTACHMENT_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof UploadAttachmentParamsSchema {
     return UploadAttachmentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, UploadAttachmentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId, filename, fileContent, filePath, mimetype, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof UploadAttachmentParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId, filename, fileContent, filePath, mimetype, fields } = validatedInput;
 
     try {
       // 2. Получение содержимого файла

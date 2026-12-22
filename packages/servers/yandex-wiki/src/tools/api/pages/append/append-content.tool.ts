@@ -1,22 +1,22 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { AppendContentDto, InsertLocation } from '#wiki_api/dto/index.js';
 import { AppendContentParamsSchema } from './append-content.schema.js';
 import { APPEND_CONTENT_TOOL_METADATA } from './append-content.metadata.js';
-export class AppendContentTool extends BaseTool<YandexWikiFacade> {
+export class AppendContentTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof AppendContentParamsSchema
+> {
   static override readonly METADATA = APPEND_CONTENT_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof AppendContentParamsSchema {
     return AppendContentParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, AppendContentParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof AppendContentParamsSchema>
+  ): Promise<ToolResult> {
     const {
       idx,
       content,
@@ -28,7 +28,7 @@ export class AppendContentTool extends BaseTool<YandexWikiFacade> {
       anchor_regex,
       fields,
       is_silent,
-    } = validation.data;
+    } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Добавление контента', 1);

@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { ClonePageParamsSchema } from './clone-page.schema.js';
 import { CLONE_PAGE_TOOL_METADATA } from './clone-page.metadata.js';
-export class ClonePageTool extends BaseTool<YandexWikiFacade> {
+export class ClonePageTool extends ValidatedTool<YandexWikiFacade, typeof ClonePageParamsSchema> {
   static override readonly METADATA = CLONE_PAGE_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof ClonePageParamsSchema {
     return ClonePageParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, ClonePageParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, target, title, subscribe_me } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof ClonePageParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, target, title, subscribe_me } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Клонирование страницы', 1);

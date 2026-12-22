@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { GetGridParamsSchema } from './get-grid.schema.js';
 import { GET_GRID_TOOL_METADATA } from './get-grid.metadata.js';
-export class GetGridTool extends BaseTool<YandexWikiFacade> {
+export class GetGridTool extends ValidatedTool<YandexWikiFacade, typeof GetGridParamsSchema> {
   static override readonly METADATA = GET_GRID_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetGridParamsSchema {
     return GetGridParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetGridParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, fields, filter, only_cols, only_rows, sort } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetGridParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, fields, filter, only_cols, only_rows, sort } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Получение таблицы', 1);

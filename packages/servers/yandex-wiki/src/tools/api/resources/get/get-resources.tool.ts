@@ -1,7 +1,7 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { ResourceLinkDescriptor } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { Resource } from '#wiki_api/entities/index.js';
 import {
   buildPageItemResourceUri,
@@ -22,21 +22,21 @@ function isLinkableResource(
   return resource.type !== 'grid';
 }
 
-export class GetResourcesTool extends BaseTool<YandexWikiFacade> {
+export class GetResourcesTool extends ValidatedTool<
+  YandexWikiFacade,
+  typeof GetResourcesParamsSchema
+> {
   static override readonly METADATA = GET_RESOURCES_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetResourcesParamsSchema {
     return GetResourcesParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetResourcesParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetResourcesParamsSchema>
+  ): Promise<ToolResult> {
     const { idx, cursor, order_by, order_direction, page_id, page_size, q, types, responseMode } =
-      validation.data;
+      validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Получение ресурсов страницы', 1);

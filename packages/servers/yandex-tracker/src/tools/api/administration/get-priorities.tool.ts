@@ -2,28 +2,28 @@
  * MCP Tool для получения справочника приоритетов задач
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { PriorityWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetPrioritiesParamsSchema } from './get-priorities.schema.js';
 
 import { GET_PRIORITIES_TOOL_METADATA } from './get-priorities.metadata.js';
 
-export class GetPrioritiesTool extends BaseTool<YandexTrackerFacade> {
+export class GetPrioritiesTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetPrioritiesParamsSchema
+> {
   static override readonly METADATA = GET_PRIORITIES_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetPrioritiesParamsSchema {
     return GetPrioritiesParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetPrioritiesParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetPrioritiesParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields } = validatedInput;
 
     try {
       this.logger.info('Получение справочника приоритетов задач');

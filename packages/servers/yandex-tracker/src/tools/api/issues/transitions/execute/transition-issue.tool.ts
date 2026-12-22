@@ -7,9 +7,9 @@
  * - Валидация через Zod
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { IssueWithUnknownFields } from '#tracker_api/entities/index.js';
 import type { ExecuteTransitionDto } from '#tracker_api/dto/index.js';
@@ -30,20 +30,18 @@ import { TRANSITION_ISSUE_TOOL_METADATA } from './transition-issue.metadata.js';
  * - Фильтрация полей ответа через ResponseFieldFilter
  *
  * Переиспользуемые компоненты:
- * - BaseTool.validateParams() - валидация через Zod
  * - ResponseFieldFilter.filter() - фильтрация полей ответа
  * - ResultLogger - стандартизированное логирование
  */
-export class TransitionIssueTool extends BaseTool<YandexTrackerFacade> {
+export class TransitionIssueTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof TransitionIssueParamsSchema
+> {
   /**
    * Статические метаданные для compile-time индексации
    */
   static override readonly METADATA = TRANSITION_ISSUE_TOOL_METADATA;
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof TransitionIssueParamsSchema {
     return TransitionIssueParamsSchema;
   }
@@ -68,14 +66,10 @@ export class TransitionIssueTool extends BaseTool<YandexTrackerFacade> {
     };
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, TransitionIssueParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { issueId, transitionId, comment, customFields, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof TransitionIssueParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueId, transitionId, comment, customFields, fields } = validatedInput;
 
     try {
       // 2. Логирование начала операции

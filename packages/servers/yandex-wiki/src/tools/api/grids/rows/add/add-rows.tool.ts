@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { AddRowsParamsSchema } from './add-rows.schema.js';
 import { ADD_ROWS_TOOL_METADATA } from './add-rows.metadata.js';
-export class AddRowsTool extends BaseTool<YandexWikiFacade> {
+export class AddRowsTool extends ValidatedTool<YandexWikiFacade, typeof AddRowsParamsSchema> {
   static override readonly METADATA = ADD_ROWS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof AddRowsParamsSchema {
     return AddRowsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, AddRowsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, rows, revision, position, after_row_id } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof AddRowsParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, rows, revision, position, after_row_id } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Добавление строк', rows.length);

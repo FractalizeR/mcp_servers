@@ -2,28 +2,28 @@
  * MCP Tool для получения справочника статусов задач
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { StatusWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetStatusesParamsSchema } from './get-statuses.schema.js';
 
 import { GET_STATUSES_TOOL_METADATA } from './get-statuses.metadata.js';
 
-export class GetStatusesTool extends BaseTool<YandexTrackerFacade> {
+export class GetStatusesTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetStatusesParamsSchema
+> {
   static override readonly METADATA = GET_STATUSES_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetStatusesParamsSchema {
     return GetStatusesParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetStatusesParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetStatusesParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields } = validatedInput;
 
     try {
       this.logger.info('Получение справочника статусов задач');

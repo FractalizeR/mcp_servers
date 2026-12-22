@@ -2,28 +2,28 @@
  * MCP Tool для получения списка спринтов доски в Яндекс.Трекере
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { SprintWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetSprintsParamsSchema } from './get-sprints.schema.js';
 
 import { GET_SPRINTS_TOOL_METADATA } from './get-sprints.metadata.js';
 
-export class GetSprintsTool extends BaseTool<YandexTrackerFacade> {
+export class GetSprintsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetSprintsParamsSchema
+> {
   static override readonly METADATA = GET_SPRINTS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetSprintsParamsSchema {
     return GetSprintsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetSprintsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { boardId, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetSprintsParamsSchema>
+  ): Promise<ToolResult> {
+    const { boardId, fields } = validatedInput;
 
     try {
       this.logger.info('Получение списка спринтов доски', { boardId });

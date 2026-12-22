@@ -2,29 +2,29 @@
  * MCP Tool для создания записи Entity API (Goal/Project/Portfolio)
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { EntityApiRecordWithUnknownFields } from '#tracker_api/entities/index.js';
 import { CreateEntityParamsSchema } from './create-entity.schema.js';
 
 import { CREATE_ENTITY_TOOL_METADATA } from './create-entity.metadata.js';
 import { extractEntityApiFields } from './entity-api-fields.util.js';
 
-export class CreateEntityTool extends BaseTool<YandexTrackerFacade> {
+export class CreateEntityTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof CreateEntityParamsSchema
+> {
   static override readonly METADATA = CREATE_ENTITY_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof CreateEntityParamsSchema {
     return CreateEntityParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CreateEntityParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { entityType, extraFields, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateEntityParamsSchema>
+  ): Promise<ToolResult> {
+    const { entityType, extraFields, fields } = validatedInput;
 
     try {
       this.logger.info('Создание записи Entity API', { entityType });

@@ -1,6 +1,6 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { DiffPageParamsSchema } from './diff-page.schema.js';
 import { DIFF_PAGE_TOOL_METADATA } from './diff-page.metadata.js';
 import { computeLineDiff, summarizeLineDiff } from '../../../shared/line-diff.js';
@@ -12,20 +12,17 @@ import { computeLineDiff, summarizeLineDiff } from '../../../shared/line-diff.js
  * перед update_page — агент видит фактическую разницу и подтверждает её,
  * прежде чем сохранить.
  */
-export class DiffPageTool extends BaseTool<YandexWikiFacade> {
+export class DiffPageTool extends ValidatedTool<YandexWikiFacade, typeof DiffPageParamsSchema> {
   static override readonly METADATA = DIFF_PAGE_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof DiffPageParamsSchema {
     return DiffPageParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, DiffPageParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, newContent } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof DiffPageParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, newContent } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Сравнение страницы с новым содержимым', 1);

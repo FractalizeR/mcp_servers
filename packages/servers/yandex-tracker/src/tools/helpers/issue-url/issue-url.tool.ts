@@ -8,9 +8,9 @@
  * - Batch-режим: обработка нескольких задач одновременно
  */
 
-import { BaseTool } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { IssueUrlParamsSchema } from '#tools/helpers/issue-url/issue-url.schema.js';
 
 import { ISSUE_URL_TOOL_METADATA } from './issue-url.metadata.js';
@@ -25,7 +25,7 @@ import { ISSUE_URL_TOOL_METADATA } from './issue-url.metadata.js';
  *
  * ВАЖНО: НЕ делает запросов к API (работает локально)
  */
-export class IssueUrlTool extends BaseTool<YandexTrackerFacade> {
+export class IssueUrlTool extends ValidatedTool<YandexTrackerFacade, typeof IssueUrlParamsSchema> {
   /**
    * Статические метаданные для compile-time индексации
    */
@@ -33,22 +33,14 @@ export class IssueUrlTool extends BaseTool<YandexTrackerFacade> {
 
   private readonly TRACKER_BASE_URL = 'https://tracker.yandex.ru';
 
-  /**
-   * Автоматическая генерация definition из Zod schema
-   * Это исключает возможность несоответствия schema ↔ definition
-   */
   protected override getParamsSchema(): typeof IssueUrlParamsSchema {
     return IssueUrlParamsSchema;
   }
 
-  execute(params: ToolCallParams): Promise<ToolResult> {
-    // 1. Валидация параметров через BaseTool
-    const validation = this.validateParams(params, IssueUrlParamsSchema);
-    if (!validation.success) {
-      return Promise.resolve(validation.error);
-    }
-
-    const { issueIds } = validation.data;
+  protected override executeValidated(
+    validatedInput: ToolInput<typeof IssueUrlParamsSchema>
+  ): Promise<ToolResult> {
+    const { issueIds } = validatedInput;
 
     // 2. Формирование URL для каждой задачи (без API запросов)
     const results = issueIds.map((issueId: string) => ({

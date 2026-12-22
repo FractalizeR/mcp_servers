@@ -1,22 +1,19 @@
-import { BaseTool, ResultLogger } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResultLogger } from '@fractalizer/mcp-core';
 import type { YandexWikiFacade } from '#wiki_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import { AddColumnsParamsSchema } from './add-columns.schema.js';
 import { ADD_COLUMNS_TOOL_METADATA } from './add-columns.metadata.js';
-export class AddColumnsTool extends BaseTool<YandexWikiFacade> {
+export class AddColumnsTool extends ValidatedTool<YandexWikiFacade, typeof AddColumnsParamsSchema> {
   static override readonly METADATA = ADD_COLUMNS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof AddColumnsParamsSchema {
     return AddColumnsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, AddColumnsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { idx, columns, revision, position } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof AddColumnsParamsSchema>
+  ): Promise<ToolResult> {
+    const { idx, columns, revision, position } = validatedInput;
 
     try {
       ResultLogger.logOperationStart(this.logger, 'Добавление колонок', columns.length);

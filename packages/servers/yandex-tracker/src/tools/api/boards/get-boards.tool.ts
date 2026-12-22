@@ -9,9 +9,9 @@
  * доступа к доскам/спринтам были бы бесполезны.
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { BoardWithUnknownFields } from '#tracker_api/entities/index.js';
 import { GetBoardsParamsSchema } from './get-boards.schema.js';
 
@@ -20,20 +20,20 @@ import { GET_BOARDS_TOOL_METADATA } from './get-boards.metadata.js';
 /**
  * Инструмент для получения списка досок
  */
-export class GetBoardsTool extends BaseTool<YandexTrackerFacade> {
+export class GetBoardsTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof GetBoardsParamsSchema
+> {
   static override readonly METADATA = GET_BOARDS_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof GetBoardsParamsSchema {
     return GetBoardsParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, GetBoardsParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { localized, fields } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof GetBoardsParamsSchema>
+  ): Promise<ToolResult> {
+    const { localized, fields } = validatedInput;
 
     try {
       this.logger.info('Получение списка досок', { localized: localized ?? true });

@@ -2,28 +2,28 @@
  * MCP Tool для создания глобального кастомного поля трекера
  */
 
-import { BaseTool, ResponseFieldFilter } from '@fractalizer/mcp-core';
+import { ValidatedTool, type ToolInput, ResponseFieldFilter } from '@fractalizer/mcp-core';
 import type { YandexTrackerFacade } from '#tracker_api/facade/index.js';
-import type { ToolCallParams, ToolResult } from '@fractalizer/mcp-infrastructure';
+import type { ToolResult } from '@fractalizer/mcp-infrastructure';
 import type { FieldWithUnknownFields } from '#tracker_api/entities/index.js';
 import { CreateGlobalFieldParamsSchema } from './create-global-field.schema.js';
 
 import { CREATE_GLOBAL_FIELD_TOOL_METADATA } from './create-global-field.metadata.js';
 
-export class CreateGlobalFieldTool extends BaseTool<YandexTrackerFacade> {
+export class CreateGlobalFieldTool extends ValidatedTool<
+  YandexTrackerFacade,
+  typeof CreateGlobalFieldParamsSchema
+> {
   static override readonly METADATA = CREATE_GLOBAL_FIELD_TOOL_METADATA;
 
   protected override getParamsSchema(): typeof CreateGlobalFieldParamsSchema {
     return CreateGlobalFieldParamsSchema;
   }
 
-  async execute(params: ToolCallParams): Promise<ToolResult> {
-    const validation = this.validateParams(params, CreateGlobalFieldParamsSchema);
-    if (!validation.success) {
-      return validation.error;
-    }
-
-    const { fields, ...input } = validation.data;
+  protected override async executeValidated(
+    validatedInput: ToolInput<typeof CreateGlobalFieldParamsSchema>
+  ): Promise<ToolResult> {
+    const { fields, ...input } = validatedInput;
 
     try {
       this.logger.info('Создание глобального поля трекера', { id: input.id });

@@ -16,7 +16,7 @@
 ## 📚 STACK
 
 - **TypeScript** (strict mode, NO `any`/`unknown`/`null`/`undefined` где можно избежать)
-- **InversifyJS v7** (DI, Symbol-based tokens, `defaultScope: 'Singleton'`)
+- **InversifyJS v8** (DI, `defaultScope: 'Singleton'`)
 - **Zod** (валидация параметров, type inference)
 - **Axios** (HTTP client, через @fractalizer/mcp-infrastructure)
 - **Pino** + **rotating-file-stream** (production logging с автоматической ротацией)
@@ -308,31 +308,13 @@ return this.formatSuccess(
 ### 4. Валидация параметров (Zod)
 
 - ✅ ВСЕГДА используй Zod для валидации параметров tools, НЕ кастомные валидаторы
-- ✅ Переиспользуй схемы из `src/mcp/tools/common/schemas/`
+- ✅ Переиспользуй схемы из `src/common/schemas/`
 - ✅ Type inference: `type Params = z.infer<typeof ParamsSchema>`
 - **Примеры:** любой `*.tool.ts` файл
 
 ### 4.1. Автогенерация MCP Definition из Schema
 
-**Принцип:** Zod schema = единственный источник истины для MCP definition.
-
-**✅ Новый подход (используй):**
-```typescript
-export class GetIssuesTool extends BaseTool<typeof GetIssuesSchema> {
-  getDefinition(): ToolDefinition {
-    return generateDefinitionFromSchema(this.metadata, GetIssuesSchema);
-  }
-}
-```
-
-**❌ Старый подход (НЕ используй):**
-- Отдельные `*.definition.ts` файлы — удалены
-- Ручная синхронизация schema ↔ definition — источник багов
-
-**Преимущества:**
-- ✅ DRY принцип (schema = единственный источник)
-- ✅ Невозможен schema-definition mismatch
-- ✅ Упрощение создания tools (меньше файлов)
+Наследуй `ValidatedTool<YandexTrackerFacade, typeof Schema>`. Верни Zod-схему из `getParamsSchema()`. В `executeValidated()` принимай `ToolInput<typeof Schema>` с применёнными значениями по умолчанию и преобразованиями.
 
 **Детали:** См. [../../../ARCHITECTURE.md](../../../ARCHITECTURE.md#schema-to-definition-generator), [packages/framework/core/README.md](../../framework/core/README.md)
 
@@ -341,7 +323,7 @@ export class GetIssuesTool extends BaseTool<typeof GetIssuesSchema> {
 - ✅ ОБЯЗАТЕЛЬНО добавляй `static readonly METADATA: StaticToolMetadata` во все tools
 - `category`/`subcategory` — используются `DISABLED_TOOL_GROUPS` (единственный рубильник состава,
   по умолчанию пустой — ничего не отключено; та же policy применяется и к `tools/list`, и к
-  `tools/call`; неизвестное имя группы — предупреждение в stderr с перечнем допустимых значений)
+  `tools/call`; проверяй имена по метаданным: неизвестное имя не отключает инструменты)
 - `priority` — определяет место в `tools/list`. Сортировка — контракт: приоритет как первый ключ,
   имя как обязательный tie-breaker; два подряд вызова `tools/list` дают побайтово одинаковый список
 - ⚠️ Устаревшие env-переменные прежнего режима discovery удалены целиком (не no-op): если клиент их
@@ -403,9 +385,9 @@ export class GetIssuesTool extends BaseTool<typeof GetIssuesSchema> {
 
 ### 8. Dependency Injection (InversifyJS)
 
-- Symbol-based tokens (`TYPES.*`), НЕ bind по классу
-- `toDynamicValue()`, НЕ декораторы `@injectable()`
-- `defaultScope: 'Singleton'` (убирает `.inSingletonScope()`)
+- Регистрируй операции и инструменты через `OPERATION_CLASSES` и `TOOL_CLASSES`.
+- В сервисах и контейнерах используй `@injectable()` и `@inject` с классом операции.
+- Сохраняй единственный экземпляр операции на контейнер по классу, имени и `TYPES`.
 - **Детали:** [src/composition-root/README.md](src/composition-root/README.md)
 
 ### 9. Single Responsibility Principle (SRP)
@@ -443,7 +425,7 @@ export class GetIssuesTool extends BaseTool<typeof GetIssuesSchema> {
 **Code complexity:**
 - ESLint правила: `max-params` (≤5), `complexity` (≤15), `max-depth` (≤5)
 - Уровень `warn`, но `lint` несёт бюджет `--max-warnings` — новый warn роняет
-  сборку. Детали и текущие бюджеты: корневой CLAUDE.md, «Уровни правил»
+  сборку. Бюджеты проверяй в `lint:src` и `lint:tests` в [package.json](package.json).
 
 **Покрытие: `npm run coverage:check` (входит в корневую `validate`):**
 - сверяет `tests/COVERAGE_MATRIX.md` со сгенерированной — расхождение чинится
@@ -512,11 +494,8 @@ export class GetIssuesTool extends BaseTool<typeof GetIssuesSchema> {
 - [ ] Добавь `static readonly METADATA`:
   - [ ] ⚠️ Если tool ИЗМЕНЯЕТ данные → `requiresExplicitUserConsent: true`
   - [ ] ✅ Если tool только ЧИТАЕТ → НЕ добавляй флаг (или `false`)
-- [ ] В `getDefinition()`:
-  - [ ] Используй `generateDefinitionFromSchema(this.metadata, YourSchema)` — автогенерация
-  - [ ] ❌ НЕ создавай отдельный `.definition.ts` файл (устарело)
-- [ ] Используй утилиты: `validateParams()`, `BatchResultProcessor`, `ResultLogger`, `ResponseFieldFilter`
-- [ ] **АВТОМАТИЧЕСКАЯ РЕГИСТРАЦИЯ:** Добавь **1 строку** в `src/composition-root/definitions/tool-definitions.ts`
+- [ ] Реализуй `getParamsSchema()` и `executeValidated()` по §4.1.
+- [ ] Экспортируй класс и добавь его в `TOOL_CLASSES` в `src/composition-root/definitions/tool-definitions.ts`.
 - [ ] Тесты + `npm run validate` (автоматически проверит флаг)
 
 #### Метаданные инструментов (обязательно)
